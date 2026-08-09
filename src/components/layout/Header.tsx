@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { UserProfile, GradeLevel } from '../../types';
 import { Atom, BookOpen, Trophy, Users, Sparkles, LogIn, LogOut, ShieldCheck, GraduationCap, Volume2, VolumeX, PlusCircle, CheckCircle2 } from 'lucide-react';
 import { sound } from '../../utils/audio';
+import { SUPER_ADMIN_EMAIL, isSuperAdmin } from '../../lib/supabase';
 
 interface HeaderProps {
   currentUser: UserProfile | null;
@@ -41,9 +42,17 @@ export const Header: React.FC<HeaderProps> = ({
     { id: 'leaderboard', label: 'Bảng Vinh Danh', icon: Trophy },
   ];
 
-  // Nếu là giáo viên hoặc admin, hiển thị thêm tab Soạn đề / Ngân hàng câu hỏi
-  if (currentUser?.role === 'teacher' || currentUser?.role === 'admin') {
-    navItems.push({ id: 'teacher-hub', label: 'Quản Trị & Soạn Đề', icon: ShieldCheck, badge: 'Teacher' });
+  // CHỈ QUẢN TRỊ VIÊN (thuyquynhthptnh@gmail.com) HOẶC GIÁO VIÊN ĐƯỢC PHÉP TRUY CẬP PHÂN HỆ NÀY
+  const isCurrentUserAdmin = isSuperAdmin(currentUser?.email);
+  const isTeacherOrAdmin = isCurrentUserAdmin || currentUser?.role === 'teacher';
+
+  if (isTeacherOrAdmin) {
+    navItems.push({
+      id: 'teacher-hub',
+      label: isCurrentUserAdmin ? 'Khu Vực Quản Trị' : 'Soạn Đề & Ngân Hàng',
+      icon: ShieldCheck,
+      badge: isCurrentUserAdmin ? 'Admin' : 'Teacher'
+    });
   }
 
   return (
@@ -112,7 +121,11 @@ export const Header: React.FC<HeaderProps> = ({
                   <Icon className={`w-4 h-4 ${isActive ? 'text-cyan-400' : 'text-slate-400'}`} />
                   {item.label}
                   {item.badge && (
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
+                      item.badge === 'Admin'
+                        ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                        : 'bg-blue-500/20 text-blue-300 border-blue-500/30'
+                    }`}>
                       {item.badge}
                     </span>
                   )}
@@ -137,34 +150,77 @@ export const Header: React.FC<HeaderProps> = ({
               <div className="relative">
                 <button
                   onClick={() => setShowRoleDropdown(!showRoleDropdown)}
-                  className="flex items-center gap-2.5 p-1.5 pr-3 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 transition-all"
+                  className={`flex items-center gap-2.5 p-1.5 pr-3 rounded-2xl bg-slate-900/90 border transition-all ${
+                    isCurrentUserAdmin
+                      ? 'border-rose-500/50 shadow-md shadow-rose-500/10'
+                      : 'border-slate-800 hover:border-slate-700'
+                  }`}
                 >
                   <img
-                    src={currentUser.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}
+                    src={currentUser.avatar_url || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100'}
                     alt={currentUser.full_name}
                     className="w-8 h-8 rounded-xl object-cover ring-1 ring-cyan-500/30"
                   />
                   <div className="text-left hidden sm:block">
-                    <p className="text-xs font-bold text-slate-100 max-w-[120px] truncate">
+                    <p className="text-xs font-bold text-slate-100 max-w-[130px] truncate">
                       {currentUser.full_name}
                     </p>
-                    <p className="text-[10px] font-semibold text-cyan-400 uppercase tracking-wider">
-                      {currentUser.role === 'admin' ? 'Quản Trị Viên' : currentUser.role === 'teacher' ? 'Giáo Viên' : 'Học Sinh'}
+                    <p className={`text-[10px] font-semibold uppercase tracking-wider ${
+                      isCurrentUserAdmin ? 'text-rose-400 font-bold' : currentUser.role === 'teacher' ? 'text-amber-400' : 'text-cyan-400'
+                    }`}>
+                      {isCurrentUserAdmin ? 'Quản Trị Viên (Admin)' : currentUser.role === 'teacher' ? 'Giáo Viên' : 'Học Sinh'}
                     </p>
                   </div>
                 </button>
 
-                {/* Dropdown Đổi quyền nhanh để Thầy/Cô test mọi góc nhìn */}
+                {/* Dropdown Đổi quyền nhanh để Thầy/Cô test */}
                 {showRoleDropdown && (
-                  <div className="absolute right-0 mt-2 w-72 p-3 rounded-2xl bg-[#0F172A] border border-slate-700 shadow-2xl z-50 animate-in fade-in slide-in-from-top-2">
-                    <div className="border-b border-slate-800 pb-2 mb-2">
-                      <p className="text-xs text-slate-400">Đang đăng nhập với email:</p>
-                      <p className="text-xs font-bold text-slate-200 truncate">{currentUser.email}</p>
+                  <div className="absolute right-0 mt-2 w-80 p-3.5 rounded-2xl bg-[#0F172A] border border-slate-700 shadow-2xl z-50 animate-in fade-in slide-in-from-top-2">
+                    <div className="border-b border-slate-800 pb-2.5 mb-2.5">
+                      <p className="text-xs text-slate-400">Tài khoản hiện tại:</p>
+                      <p className="text-xs font-bold text-cyan-300 truncate">{currentUser.email}</p>
+                      {isCurrentUserAdmin && (
+                        <span className="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                          🛡️ Toàn Quyền Quản Trị Hệ Thống
+                        </span>
+                      )}
                     </div>
 
                     <div className="space-y-1 mb-3">
-                      <p className="text-[11px] font-bold text-cyan-400 uppercase tracking-wider px-1">Chuyển vai trò test:</p>
+                      <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-1">Chuyển vai trò thử nghiệm:</p>
                       
+                      <button
+                        onClick={() => {
+                          onSwitchUserQuick('admin');
+                          setShowRoleDropdown(false);
+                          sound.playClick();
+                        }}
+                        className={`w-full flex items-center justify-between p-2 rounded-xl text-xs font-semibold ${
+                          isCurrentUserAdmin ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'text-slate-300 hover:bg-slate-800'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <ShieldCheck className="w-4 h-4 text-rose-400" /> Quản Trị Viên (Cô Thúy Quỳnh)
+                        </span>
+                        {isCurrentUserAdmin && <CheckCircle2 className="w-3.5 h-3.5 text-rose-400" />}
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          onSwitchUserQuick('teacher');
+                          setShowRoleDropdown(false);
+                          sound.playClick();
+                        }}
+                        className={`w-full flex items-center justify-between p-2 rounded-xl text-xs font-semibold ${
+                          currentUser.role === 'teacher' && !isCurrentUserAdmin ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'text-slate-300 hover:bg-slate-800'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <BookOpen className="w-4 h-4 text-amber-400" /> Giáo Viên Bộ Môn
+                        </span>
+                        {currentUser.role === 'teacher' && !isCurrentUserAdmin && <CheckCircle2 className="w-3.5 h-3.5 text-amber-400" />}
+                      </button>
+
                       <button
                         onClick={() => {
                           onSwitchUserQuick('student');
@@ -180,38 +236,6 @@ export const Header: React.FC<HeaderProps> = ({
                         </span>
                         {currentUser.role === 'student' && <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400" />}
                       </button>
-
-                      <button
-                        onClick={() => {
-                          onSwitchUserQuick('teacher');
-                          setShowRoleDropdown(false);
-                          sound.playClick();
-                        }}
-                        className={`w-full flex items-center justify-between p-2 rounded-xl text-xs font-semibold ${
-                          currentUser.role === 'teacher' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'text-slate-300 hover:bg-slate-800'
-                        }`}
-                      >
-                        <span className="flex items-center gap-2">
-                          <BookOpen className="w-4 h-4 text-amber-400" /> Giáo Viên (Soạn đề & Quản lý lớp)
-                        </span>
-                        {currentUser.role === 'teacher' && <CheckCircle2 className="w-3.5 h-3.5 text-amber-400" />}
-                      </button>
-
-                      <button
-                        onClick={() => {
-                          onSwitchUserQuick('admin');
-                          setShowRoleDropdown(false);
-                          sound.playClick();
-                        }}
-                        className={`w-full flex items-center justify-between p-2 rounded-xl text-xs font-semibold ${
-                          currentUser.role === 'admin' ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30' : 'text-slate-300 hover:bg-slate-800'
-                        }`}
-                      >
-                        <span className="flex items-center gap-2">
-                          <ShieldCheck className="w-4 h-4 text-rose-400" /> Quản Trị Hệ Thống (Admin)
-                        </span>
-                        {currentUser.role === 'admin' && <CheckCircle2 className="w-3.5 h-3.5 text-rose-400" />}
-                      </button>
                     </div>
 
                     <button
@@ -220,7 +244,7 @@ export const Header: React.FC<HeaderProps> = ({
                         onLogout();
                         sound.playClick();
                       }}
-                      className="w-full flex items-center justify-center gap-2 p-2 rounded-xl bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 border border-rose-500/20 text-xs font-bold transition-colors"
+                      className="w-full flex items-center justify-center gap-2 p-2.5 rounded-xl bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 border border-rose-500/20 text-xs font-bold transition-colors"
                     >
                       <LogOut className="w-3.5 h-3.5" /> Đăng Xuất
                     </button>

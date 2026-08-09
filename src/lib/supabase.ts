@@ -22,6 +22,21 @@ export const supabase = isSupabaseConfigured
   : null;
 
 // ==============================================================================
+// CẤU HÌNH PHÂN QUYỀN QUẢN TRỊ VIÊN ĐỘC QUYỀN (EXCLUSIVE ADMIN)
+// ==============================================================================
+export const SUPER_ADMIN_EMAIL = 'thuyquynhthptnh@gmail.com';
+
+export const isSuperAdmin = (email?: string | null): boolean => {
+  if (!email) return false;
+  return email.trim().toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
+};
+
+export const hasAdminPrivilege = (user: UserProfile | null): boolean => {
+  if (!user || !user.email) return false;
+  return isSuperAdmin(user.email) || user.role === 'admin' && isSuperAdmin(user.email);
+};
+
+// ==============================================================================
 // ĐỒNG BỘ DỮ LIỆU ĐÁM MÂY SUPABASE VÀ BỘ NHỚ CỤC BỘ (SMART HYBRID PERSISTENCE)
 // ==============================================================================
 
@@ -36,20 +51,20 @@ const STORAGE_KEYS = {
 
 const INITIAL_DEMO_USERS: UserProfile[] = [
   {
-    id: 'user-admin-01',
-    email: 'admin@vatli.edu.vn',
-    full_name: 'Thầy Quản Trị Viên (Admin)',
+    id: 'user-admin-thuyquynh',
+    email: 'thuyquynhthptnh@gmail.com',
+    full_name: 'Cô Triệu Thúy Quỳnh (Quản Trị Viên Hệ Thống)',
     role: 'admin',
-    school: 'Sở GD&ĐT / THPT Chuyên',
-    avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
+    school: 'THPT',
+    avatar_url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80'
   },
   {
     id: 'user-teacher-01',
     email: 'giaovien@vatli.edu.vn',
-    full_name: 'Cô Nguyễn Thị Minh (Giáo viên Vật Lí)',
+    full_name: 'Thầy Nguyễn Văn An (Giáo viên Vật Lí)',
     role: 'teacher',
     school: 'THPT Chu Văn An',
-    avatar_url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80'
+    avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
   },
   {
     id: 'user-student-01',
@@ -67,11 +82,17 @@ export const dbService = {
   getCurrentUser(): UserProfile | null {
     const raw = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
     if (!raw) {
-      localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(INITIAL_DEMO_USERS[2]));
-      return INITIAL_DEMO_USERS[2];
+      // Mặc định đăng nhập với tài khoản Quản Trị Viên của Cô Thúy Quỳnh
+      localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(INITIAL_DEMO_USERS[0]));
+      return INITIAL_DEMO_USERS[0];
     }
     try {
-      return JSON.parse(raw);
+      const user = JSON.parse(raw);
+      // Tự động bảo đảm quyền Admin nếu đúng email của Cô Thúy Quỳnh
+      if (isSuperAdmin(user.email)) {
+        user.role = 'admin';
+      }
+      return user;
     } catch {
       return null;
     }
@@ -79,6 +100,9 @@ export const dbService = {
 
   setCurrentUser(user: UserProfile | null) {
     if (user) {
+      if (isSuperAdmin(user.email)) {
+        user.role = 'admin';
+      }
       localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(user));
     } else {
       localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
@@ -92,7 +116,14 @@ export const dbService = {
       return INITIAL_DEMO_USERS;
     }
     try {
-      return JSON.parse(raw);
+      const all: UserProfile[] = JSON.parse(raw);
+      // Đảm bảo Cô Thúy Quỳnh luôn có trong danh sách và giữ quyền Admin
+      const hasSuperAdmin = all.some(u => isSuperAdmin(u.email));
+      if (!hasSuperAdmin) {
+        all.unshift(INITIAL_DEMO_USERS[0]);
+        localStorage.setItem(STORAGE_KEYS.ALL_USERS, JSON.stringify(all));
+      }
+      return all;
     } catch {
       return INITIAL_DEMO_USERS;
     }
@@ -100,11 +131,23 @@ export const dbService = {
 
   registerUser(user: Omit<UserProfile, 'id'>): UserProfile {
     const allUsers = this.getAllUsers();
+    
+    // Kiểm tra phân quyền: CHỈ DUY NHẤT thuyquynhthptnh@gmail.com được cấp quyền admin
+    let finalRole = user.role;
+    if (isSuperAdmin(user.email)) {
+      finalRole = 'admin';
+    } else if (finalRole === 'admin') {
+      // Nếu email khác cố gắng chọn admin, tự động hạ về teacher hoặc student
+      finalRole = 'teacher';
+    }
+
     const newUser: UserProfile = {
       ...user,
-      id: 'usr-' + Date.now(),
+      role: finalRole,
+      id: isSuperAdmin(user.email) ? 'user-admin-thuyquynh' : 'usr-' + Date.now(),
       created_at: new Date().toISOString()
     };
+
     allUsers.push(newUser);
     localStorage.setItem(STORAGE_KEYS.ALL_USERS, JSON.stringify(allUsers));
     this.setCurrentUser(newUser);
@@ -135,8 +178,8 @@ export const dbService = {
           name: 'Lớp 10A1 - Vật Lí Khám Phá',
           grade: 10,
           class_code: 'PHYS-10A1-KNTT',
-          teacher_id: 'user-teacher-01',
-          teacher_name: 'Cô Nguyễn Thị Minh',
+          teacher_id: 'user-admin-thuyquynh',
+          teacher_name: 'Cô Triệu Thúy Quỳnh',
           academic_year: '2026-2027',
           student_count: 38,
           created_at: '2026-08-01'
@@ -146,8 +189,8 @@ export const dbService = {
           name: 'Lớp 11A1 - Chuyên Đề Dao Động & Sóng',
           grade: 11,
           class_code: 'PHYS-11A1-CHUYEN',
-          teacher_id: 'user-teacher-01',
-          teacher_name: 'Cô Nguyễn Thị Minh',
+          teacher_id: 'user-admin-thuyquynh',
+          teacher_name: 'Cô Triệu Thúy Quỳnh',
           academic_year: '2026-2027',
           student_count: 42,
           created_at: '2026-08-02'
@@ -157,8 +200,8 @@ export const dbService = {
           name: 'Lớp 12A1 - Luyện Đề Tốt Nghiệp THPT',
           grade: 12,
           class_code: 'PHYS-12A1-ONTHI',
-          teacher_id: 'user-teacher-01',
-          teacher_name: 'Cô Nguyễn Thị Minh',
+          teacher_id: 'user-admin-thuyquynh',
+          teacher_name: 'Cô Triệu Thúy Quỳnh',
           academic_year: '2026-2027',
           student_count: 45,
           created_at: '2026-08-03'

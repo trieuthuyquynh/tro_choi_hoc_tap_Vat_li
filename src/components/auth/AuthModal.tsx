@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { UserRole, GradeLevel, UserProfile } from '../../types';
-import { dbService } from '../../lib/supabase';
+import { dbService, SUPER_ADMIN_EMAIL, isSuperAdmin } from '../../lib/supabase';
 import { sound } from '../../utils/audio';
 import { X, Sparkles, GraduationCap, BookOpen, ShieldCheck, Mail, Lock, User, School } from 'lucide-react';
 
@@ -32,11 +32,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
       return;
     }
 
+    const isLoginAsSuperAdmin = isSuperAdmin(email);
+
     if (isLogin) {
       // Đăng nhập
       const all = dbService.getAllUsers();
-      const found = all.find(u => u.email.toLowerCase() === email.toLowerCase());
+      let found = all.find(u => u.email.toLowerCase() === email.toLowerCase());
+
       if (found) {
+        if (isLoginAsSuperAdmin) {
+          found.role = 'admin';
+        }
         dbService.setCurrentUser(found);
         sound.playVictory();
         onSuccess(found);
@@ -45,9 +51,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
         // Nếu là tài khoản mới thử đăng nhập, tự động tạo mới tiện lợi
         const newUser = dbService.registerUser({
           email,
-          full_name: email.split('@')[0] || 'Thành Viên Mới',
-          role: 'student',
-          grade: 11,
+          full_name: isLoginAsSuperAdmin ? 'Cô Triệu Thúy Quỳnh' : email.split('@')[0] || 'Thành Viên Mới',
+          role: isLoginAsSuperAdmin ? 'admin' : 'student',
+          grade: isLoginAsSuperAdmin ? undefined : 11,
           school: 'THPT'
         });
         sound.playVictory();
@@ -61,11 +67,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
         sound.playWrong();
         return;
       }
+
+      const assignedRole: UserRole = isLoginAsSuperAdmin ? 'admin' : (role === 'admin' ? 'teacher' : role);
+
       const newUser = dbService.registerUser({
         email,
         full_name: fullName,
-        role,
-        grade: role === 'student' ? grade : undefined,
+        role: assignedRole,
+        grade: assignedRole === 'student' ? grade : undefined,
         school
       });
       sound.playVictory();
@@ -73,6 +82,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
       onClose();
     }
   };
+
+  const isEmailAdmin = isSuperAdmin(email);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
@@ -109,6 +120,27 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
 
         <form onSubmit={handleSubmit} className="space-y-4">
           
+          {/* Email */}
+          <div>
+            <label className="block text-xs font-bold text-slate-300 mb-1.5">Email</label>
+            <div className="relative">
+              <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@school.edu.vn"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 outline-none"
+              />
+            </div>
+            {isEmailAdmin && (
+              <p className="text-[11px] text-rose-400 font-bold mt-1 flex items-center gap-1">
+                <ShieldCheck className="w-3.5 h-3.5" /> Nhận diện Tài khoản Quản Trị Viên Hệ Thống
+              </p>
+            )}
+          </div>
+
           {!isLogin && (
             <>
               {/* Họ và tên */}
@@ -120,47 +152,53 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Nguyễn Văn A"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 outline-none"
+                    placeholder="Cô Triệu Thúy Quỳnh / Nguyễn Văn A"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-cyan-500 outline-none"
                   />
                 </div>
               </div>
 
-              {/* Lựa chọn Phân quyền */}
+              {/* Lựa chọn Phân quyền - ẨN ADMIN NẾU KHÔNG PHẢI thuyquynhthptnh@gmail.com */}
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1.5">Bạn là ai?</label>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { id: 'student', label: 'Học Sinh', icon: GraduationCap },
-                    { id: 'teacher', label: 'Giáo Viên', icon: BookOpen },
-                    { id: 'admin', label: 'Admin', icon: ShieldCheck },
-                  ].map((item) => {
-                    const Icon = item.icon;
-                    const isSelected = role === item.id;
-                    return (
-                      <button
-                        type="button"
-                        key={item.id}
-                        onClick={() => {
-                          setRole(item.id as UserRole);
-                          sound.playClick();
-                        }}
-                        className={`p-2.5 rounded-xl text-xs font-bold flex flex-col items-center gap-1.5 border transition-all ${
-                          isSelected
-                            ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500 shadow-md shadow-cyan-500/20'
-                            : 'bg-slate-900 text-slate-400 border-slate-800 hover:border-slate-700'
-                        }`}
-                      >
-                        <Icon className="w-4 h-4" />
-                        {item.label}
-                      </button>
-                    );
-                  })}
-                </div>
+                <label className="block text-xs font-bold text-slate-300 mb-1.5">Vai trò tài khoản</label>
+                {isEmailAdmin ? (
+                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/40 text-rose-300 text-xs font-bold flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-rose-400" />
+                    Quản Trị Viên Độc Quyền (Admin)
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      { id: 'student', label: 'Học Sinh', icon: GraduationCap },
+                      { id: 'teacher', label: 'Giáo Viên', icon: BookOpen },
+                    ].map((item) => {
+                      const Icon = item.icon;
+                      const isSelected = role === item.id;
+                      return (
+                        <button
+                          type="button"
+                          key={item.id}
+                          onClick={() => {
+                            setRole(item.id as UserRole);
+                            sound.playClick();
+                          }}
+                          className={`p-2.5 rounded-xl text-xs font-bold flex flex-col items-center gap-1.5 border transition-all ${
+                            isSelected
+                              ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500 shadow-md shadow-cyan-500/20'
+                              : 'bg-slate-900 text-slate-400 border-slate-800 hover:border-slate-700'
+                          }`}
+                        >
+                          <Icon className="w-4 h-4" />
+                          {item.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               {/* Khối lớp nếu là học sinh */}
-              {role === 'student' && (
+              {!isEmailAdmin && role === 'student' && (
                 <div>
                   <label className="block text-xs font-bold text-slate-300 mb-1.5">Khối lớp</label>
                   <div className="grid grid-cols-3 gap-2">
@@ -199,21 +237,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
             </>
           )}
 
-          {/* Email */}
-          <div>
-            <label className="block text-xs font-bold text-slate-300 mb-1.5">Email</label>
-            <div className="relative">
-              <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@school.edu.vn"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 outline-none"
-              />
-            </div>
-          </div>
-
           {/* Mật khẩu */}
           <div>
             <label className="block text-xs font-bold text-slate-300 mb-1.5">Mật khẩu</label>
@@ -221,10 +244,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
               <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
               <input
                 type="password"
+                required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 outline-none"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-cyan-500 outline-none"
               />
             </div>
           </div>

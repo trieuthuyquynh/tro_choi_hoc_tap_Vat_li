@@ -3,7 +3,8 @@ import { GradeLevel, QuestionType, MultipleChoiceQuestion, UserProfile } from '.
 import { LESSONS_DATA, MULTIPLE_CHOICE_QUESTIONS, TRUE_FALSE_QUESTIONS, MATCHING_QUESTIONS } from '../../data/physicsCurriculumData';
 import { Formula, PhysicsText } from '../../components/common/Formula';
 import { sound } from '../../utils/audio';
-import { ShieldCheck, Plus, CheckCircle2, BookOpen, Layers, Save, Trash2 } from 'lucide-react';
+import { SUPER_ADMIN_EMAIL, isSuperAdmin } from '../../lib/supabase';
+import { ShieldCheck, Plus, CheckCircle2, BookOpen, Layers, Save, Trash2, ShieldAlert, Lock } from 'lucide-react';
 
 interface QuestionBankEditorProps {
   selectedGrade: GradeLevel;
@@ -16,6 +17,10 @@ export const QuestionBankEditor: React.FC<QuestionBankEditorProps> = ({
   setSelectedGrade,
   currentUser
 }) => {
+  const isUserAdmin = isSuperAdmin(currentUser?.email);
+  const isUserTeacher = currentUser?.role === 'teacher';
+  const hasAccess = isUserAdmin || isUserTeacher;
+
   const [activeType, setActiveType] = useState<QuestionType>('multiple_choice');
   const [selectedLessonId, setSelectedLessonId] = useState<string>(
     LESSONS_DATA.find(l => l.grade === selectedGrade)?.id || LESSONS_DATA[0].id
@@ -37,6 +42,27 @@ export const QuestionBankEditor: React.FC<QuestionBankEditorProps> = ({
   const [successNotice, setSuccessNotice] = useState('');
 
   const gradeLessons = LESSONS_DATA.filter(l => l.grade === selectedGrade);
+
+  // MÀN HÌNH BẢO VỆ PHÂN QUYỀN NẾU KHÔNG PHẢI ADMIN HOẶC GIÁO VIÊN
+  if (!hasAccess) {
+    return (
+      <div className="max-w-2xl mx-auto p-8 rounded-3xl bg-[#0F172A] border border-rose-500/40 text-center space-y-6 shadow-2xl animate-in zoom-in-95">
+        <div className="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-rose-500/10 border border-rose-500/30 text-rose-400 mb-2">
+          <ShieldAlert className="w-10 h-10" />
+        </div>
+        <h2 className="text-2xl font-black text-white font-display">
+          Khu Vực Giới Hạn Quản Trị Viên
+        </h2>
+        <p className="text-sm text-slate-400 leading-relaxed max-w-md mx-auto">
+          Chỉ tài khoản Quản trị viên <strong className="text-rose-400">thuyquynhthptnh@gmail.com</strong> hoặc Giáo viên được cấp phép mới có quyền soạn đề và chỉnh sửa ngân hàng câu hỏi.
+        </p>
+        <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-xs text-slate-400 flex items-center justify-center gap-2">
+          <Lock className="w-4 h-4 text-amber-400" />
+          Đang đăng nhập với email: <span className="font-mono text-cyan-300 font-bold">{currentUser?.email || 'Khách vãng lai'}</span>
+        </div>
+      </div>
+    );
+  }
 
   const handleSaveQuestion = (e: React.FormEvent) => {
     e.preventDefault();
@@ -84,7 +110,8 @@ export const QuestionBankEditor: React.FC<QuestionBankEditorProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl bg-[#0F172A] border border-slate-800">
         <div>
           <div className="flex items-center gap-2 text-cyan-400 text-xs font-bold font-display uppercase tracking-wider mb-1">
-            <ShieldCheck className="w-4 h-4 text-amber-400" /> Phân Hệ Quản Trị Dành Cho Giáo Viên & Admin
+            <ShieldCheck className="w-4 h-4 text-rose-400" />
+            {isUserAdmin ? 'Khu Vực Quản Trị Hệ Thống Độc Quyền (Cô Triệu Thúy Quỳnh)' : 'Phân Hệ Dành Cho Giáo Viên Bộ Môn'}
           </div>
           <h2 className="text-2xl font-black text-white font-display">
             Ngân Hàng Câu Hỏi & Soạn Đề Vật Lí THPT
