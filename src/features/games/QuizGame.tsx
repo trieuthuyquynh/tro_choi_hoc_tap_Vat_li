@@ -1,25 +1,26 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { MultipleChoiceQuestion, UserProfile, GradeLevel } from '../../types';
-import { MULTIPLE_CHOICE_QUESTIONS } from '../../data/physicsCurriculumData';
+import { MULTIPLE_CHOICE_QUESTIONS, CHAPTERS_DATA, LESSONS_DATA } from '../../data/physicsCurriculumData';
 import { PhysicsText } from '../../components/common/Formula';
 import { sound } from '../../utils/audio';
 import { dbService } from '../../lib/supabase';
 import confetti from 'canvas-confetti';
 import { 
   Timer, Flame, CheckCircle, XCircle, Award, RotateCcw, ArrowRight, 
-  Lightbulb, Zap, HelpCircle, Shuffle, Settings2, Play, Sparkles, SlidersHorizontal 
+  Lightbulb, Zap, HelpCircle, Shuffle, Settings2, Play, Sparkles, 
+  SlidersHorizontal, BookOpen, Layers, GraduationCap 
 } from 'lucide-react';
 
 interface QuizGameProps {
   selectedGrade: GradeLevel;
-  lessonId?: string;
+  initialChapterId?: string;
+  initialLessonId?: string;
   currentUser: UserProfile | null;
   onFinishGame?: () => void;
 }
 
 type QuestionCountOption = 5 | 10 | 20 | 'all';
 
-// Hàm xáo trộn Fisher-Yates chuẩn xác
 function shuffleArray<T>(array: T[]): T[] {
   const arr = [...array];
   for (let i = arr.length - 1; i > 0; i--) {
@@ -31,12 +32,17 @@ function shuffleArray<T>(array: T[]): T[] {
 
 export const QuizGame: React.FC<QuizGameProps> = ({
   selectedGrade,
-  lessonId,
+  initialChapterId,
+  initialLessonId,
   currentUser,
   onFinishGame
 }) => {
-  // Trạng thái màn hình trò chơi: 'setup' (chọn cấu hình) | 'playing' (đang làm bài) | 'gameover' (tổng kết điểm)
   const [gameState, setGameState] = useState<'setup' | 'playing' | 'gameover'>('setup');
+
+  // Bộ lọc Khối Lớp, Chương, Bài học
+  const [currentGrade, setCurrentGrade] = useState<GradeLevel>(selectedGrade);
+  const [currentChapterId, setCurrentChapterId] = useState<string>(initialChapterId || 'all');
+  const [currentLessonId, setCurrentLessonId] = useState<string>(initialLessonId || 'all');
 
   // Cấu hình trước khi chơi
   const [questionCount, setQuestionCount] = useState<QuestionCountOption>(10);
@@ -45,7 +51,7 @@ export const QuizGame: React.FC<QuizGameProps> = ({
   const [timerEnabled, setTimerEnabled] = useState(true);
   const [timePerQuestion, setTimePerQuestion] = useState(30);
 
-  // Danh sách câu hỏi thực tế được tạo cho phiên chơi
+  // Danh sách câu hỏi hoạt động
   const [activeQuestions, setActiveQuestions] = useState<MultipleChoiceQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<'A' | 'B' | 'C' | 'D' | null>(null);
@@ -57,34 +63,72 @@ export const QuizGame: React.FC<QuizGameProps> = ({
   const [timeLeft, setTimeLeft] = useState(30);
   const [startTime, setStartTime] = useState(Date.now());
 
-  // Lọc kho câu hỏi nguồn theo khối lớp / bài học
-  const rawPool = React.useMemo(() => {
-    let pool = MULTIPLE_CHOICE_QUESTIONS.filter(q => q.grade === selectedGrade || !q.grade);
-    if (lessonId) {
-      const byLesson = pool.filter(q => q.lesson_id === lessonId);
-      if (byLesson.length > 0) pool = byLesson;
+  // Danh mục chương & bài theo khối lớp đang chọn
+  const availableChapters = useMemo(() => {
+    return CHAPTERS_DATA.filter(c => c.grade === currentGrade);
+  }, [currentGrade]);
+
+  const availableLessons = useMemo(() => {
+    if (currentChapterId === 'all') {
+      return LESSONS_DATA.filter(l => l.grade === currentGrade);
     }
+    return LESSONS_DATA.filter(l => l.chapter_id === currentChapterId);
+  }, [currentGrade, currentChapterId]);
+
+  // Khi đổi khối lớp -> reset chương & bài
+  const handleGradeChange = (grade: GradeLevel) => {
+    setCurrentGrade(grade);
+    setCurrentChapterId('all');
+    setCurrentLessonId('all');
+    sound.playClick();
+  };
+
+  // Khi đổi chương -> reset bài
+  const handleChapterChange = (chId: string) => {
+    setCurrentChapterId(chId);
+    setCurrentLessonId('all');
+    sound.playClick();
+  };
+
+  // Lọc kho câu hỏi nguồn theo khối lớp / chương / bài học
+  const rawPool = useMemo(() => {
+    let pool = MULTIPLE_CHOICE_QUESTIONS.filter(q => q.grade === currentGrade || !q.grade);
+
+    if (currentLessonId !== 'all') {
+      const byLesson = pool.filter(q => q.lesson_id === currentLessonId);
+      if (byLesson.length > 0) return byLesson;
+    }
+
+    if (currentChapterId !== 'all') {
+      const lessonIdsInChapter = LESSONS_DATA
+        .filter(l => l.chapter_id === currentChapterId)
+        .map(l => l.id);
+      
+      const byChapter = pool.filter(q => 
+        (q.chapter_id && q.chapter_id === currentChapterId) || 
+        lessonIdsInChapter.includes(q.lesson_id)
+      );
+      if (byChapter.length > 0) return byChapter;
+    }
+
     if (pool.length === 0) pool = MULTIPLE_CHOICE_QUESTIONS;
     return pool;
-  }, [selectedGrade, lessonId]);
+  }, [currentGrade, currentChapterId, currentLessonId]);
 
-  // Hàm khởi tạo và bắt đầu màn chơi mới
+  // Bắt đầu màn chơi mới
   const startNewQuiz = useCallback(() => {
     let pool = [...rawPool];
 
-    // 1. Xáo trộn ngẫu nhiên danh sách câu hỏi
     if (shuffleQuestions) {
       pool = shuffleArray(pool);
     }
 
-    // 2. Cắt đúng số lượng câu hỏi theo cấu hình (5, 10, 20 hoặc all)
     let selectedCount = pool.length;
     if (questionCount !== 'all') {
       selectedCount = Math.min(questionCount, pool.length);
     }
     let chosen = pool.slice(0, selectedCount);
 
-    // 3. Đảo ngẫu nhiên vị trí 4 đáp án A, B, C, D nếu được bật
     if (shuffleOptions) {
       chosen = chosen.map(q => {
         const correctText = q.options.find(opt => opt.key === q.correct_answer)?.text || '';
@@ -122,12 +166,11 @@ export const QuizGame: React.FC<QuizGameProps> = ({
 
   const currentQ: MultipleChoiceQuestion | undefined = activeQuestions[currentIndex];
 
-  // Bộ đếm thời gian
+  // Timer
   useEffect(() => {
     if (gameState !== 'playing' || isSubmitted || !timerEnabled) return;
 
     if (timeLeft <= 0) {
-      // Hết giờ coi như trả lời sai
       setIsSubmitted(true);
       setStreak(0);
       sound.playWrong();
@@ -141,14 +184,12 @@ export const QuizGame: React.FC<QuizGameProps> = ({
     return () => clearInterval(timer);
   }, [gameState, timeLeft, isSubmitted, timerEnabled]);
 
-  // Xử lý khi chọn đáp án
   const handleSelectOption = (key: 'A' | 'B' | 'C' | 'D') => {
     if (isSubmitted) return;
     setSelectedOption(key);
     sound.playClick();
   };
 
-  // Xác nhận câu trả lời
   const handleConfirmAnswer = () => {
     if (!selectedOption || isSubmitted || !currentQ) return;
 
@@ -175,7 +216,6 @@ export const QuizGame: React.FC<QuizGameProps> = ({
     }
   };
 
-  // Chuyển sang câu hỏi tiếp theo
   const handleNextQuestion = () => {
     if (currentIndex + 1 < activeQuestions.length) {
       setCurrentIndex(prev => prev + 1);
@@ -183,7 +223,6 @@ export const QuizGame: React.FC<QuizGameProps> = ({
       setIsSubmitted(false);
       setTimeLeft(timePerQuestion);
     } else {
-      // Hoàn thành trò chơi
       finishGame();
     }
   };
@@ -192,24 +231,22 @@ export const QuizGame: React.FC<QuizGameProps> = ({
     setGameState('gameover');
     sound.playVictory();
 
-    // Bắn pháo hoa Confetti chúc mừng
     confetti({
       particleCount: 120,
       spread: 70,
       origin: { y: 0.6 }
     });
 
-    // Lưu kết quả vào database/localStorage
     const totalQuestions = activeQuestions.length;
     const accuracy = totalQuestions > 0 ? Math.round((correctAnswersCount / totalQuestions) * 100) : 0;
     const timeSpent = Math.round((Date.now() - startTime) / 1000);
 
     dbService.saveGameSession({
-      game_id: 'game-quiz-' + selectedGrade,
-      game_title: `Đấu Trường Trắc Nghiệm Vật Lí ${selectedGrade} (${totalQuestions} câu)`,
+      game_id: 'game-quiz-' + currentGrade,
+      game_title: `Đấu Trường Trắc Nghiệm Vật Lí ${currentGrade} (${totalQuestions} câu)`,
       game_type: 'multiple_choice',
-      lesson_id: lessonId || 'all',
-      grade: selectedGrade,
+      lesson_id: currentLessonId !== 'all' ? currentLessonId : 'all',
+      grade: currentGrade,
       student_id: currentUser?.id || 'guest',
       student_name: currentUser?.full_name || 'Học Sinh Ẩn Danh',
       score,
@@ -222,41 +259,110 @@ export const QuizGame: React.FC<QuizGameProps> = ({
   };
 
   // ============================================================================
-  // GIAO DIỆN 1: CẤU HÌNH TRƯỚC KHI CHƠI (PRE-GAME SETUP)
+  // GIAO DIỆN 1: CẤU HÌNH TRƯỚC KHI CHƠI (SETUP)
   // ============================================================================
   if (gameState === 'setup') {
     return (
       <div className="max-w-3xl mx-auto space-y-6 animate-in fade-in zoom-in-95">
         
-        {/* Banner tiêu đề */}
-        <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#131E36] to-[#0A101D] border border-cyan-500/30 shadow-2xl space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#131E36] to-[#0A101D] border border-cyan-500/30 shadow-2xl space-y-5">
+          
+          {/* Header info */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-bold font-display">
               <Sparkles className="w-3.5 h-3.5" />
-              ĐẤU TRƯỜNG TRẮC NGHIỆM VẬT LÍ KHỐI {selectedGrade}
+              ĐẤU TRƯỜNG TRẮC NGHIỆM VẬT LÍ THPT (SGK KẾT NỐI TRI THỨC)
             </div>
             <span className="text-xs text-slate-400 font-medium">
-              Kho câu hỏi hiện có: <strong className="text-cyan-300 font-bold">{rawPool.length} câu</strong>
+              Câu hỏi khả dụng theo bộ lọc: <strong className="text-cyan-300 font-bold">{rawPool.length} câu</strong>
             </span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-black text-white font-display">
-            Thiết Lập Số Lượng Câu Hỏi & Chế Độ Thi Đấu
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Thầy và các em học sinh có thể tùy chọn độ dài bộ đề và bật tính năng xáo trộn ngẫu nhiên 
-            để đảm bảo mỗi lần chơi là một bộ đề mới mẻ và công bằng.
-          </p>
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-black text-white font-display">
+              Chọn Phạm Vi Ôn Tập & Cấu Hình Đề Thi
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+              Tùy chọn khối lớp, chương bài học cụ thể để rèn luyện trọng tâm hoặc ôn tập tổng hợp toàn bộ chương trình.
+            </p>
+          </div>
 
-          {/* CHỌN SỐ LƯỢNG CÂU HỎI */}
-          <div className="space-y-3 pt-2">
+          {/* BƯỚC 1: CHỌN KHỐI LỚP */}
+          <div className="space-y-2.5">
             <label className="text-xs font-bold text-cyan-400 uppercase tracking-wider flex items-center gap-1.5">
-              <SlidersHorizontal className="w-4 h-4" /> 1. Chọn Số Lượng Câu Hỏi Trong Đề:
+              <GraduationCap className="w-4 h-4" /> 1. Chọn Khối Lớp:
+            </label>
+            <div className="grid grid-cols-3 gap-3">
+              {([10, 11, 12] as GradeLevel[]).map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => handleGradeChange(g)}
+                  className={`py-3 px-4 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border transition-all ${
+                    currentGrade === g
+                      ? 'bg-gradient-to-r from-cyan-500 to-blue-600 border-cyan-400 text-white shadow-lg shadow-cyan-500/25 scale-[1.02]'
+                      : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800 hover:border-slate-700'
+                  }`}
+                >
+                  <span>⚛️</span> Vật Lí Lớp {g}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* BƯỚC 2: CHỌN CHƯƠNG HỌC */}
+          <div className="space-y-2.5">
+            <label className="text-xs font-bold text-blue-400 uppercase tracking-wider flex items-center gap-1.5">
+              <Layers className="w-4 h-4" /> 2. Chọn Chương Học (Phạm vi kiến thức):
+            </label>
+            <select
+              value={currentChapterId}
+              onChange={(e) => handleChapterChange(e.target.value)}
+              className="w-full p-3.5 rounded-2xl bg-slate-900 border border-slate-800 text-slate-200 text-xs sm:text-sm font-medium focus:outline-none focus:border-cyan-500 transition-colors"
+            >
+              <option value="all">🌟 Tất Cả Các Chương — Khối {currentGrade} (Ôn tập tổng hợp)</option>
+              {availableChapters.map((ch) => (
+                <option key={ch.id} value={ch.id}>
+                  Chương {ch.chapter_number}: {ch.title}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* BƯỚC 3: CHỌN BÀI HỌC CỤ THỂ */}
+          <div className="space-y-2.5">
+            <label className="text-xs font-bold text-indigo-400 uppercase tracking-wider flex items-center gap-1.5">
+              <BookOpen className="w-4 h-4" /> 3. Chọn Bài Học Cụ Thể (Tùy chọn):
+            </label>
+            <select
+              value={currentLessonId}
+              onChange={(e) => {
+                setCurrentLessonId(e.target.value);
+                sound.playClick();
+              }}
+              className="w-full p-3.5 rounded-2xl bg-slate-900 border border-slate-800 text-slate-200 text-xs sm:text-sm font-medium focus:outline-none focus:border-cyan-500 transition-colors"
+            >
+              <option value="all">
+                {currentChapterId === 'all' 
+                  ? '📑 Tất Cả Các Bài Học trong Khối ' + currentGrade 
+                  : '📑 Tất Cả Các Bài trong Chương đang chọn'}
+              </option>
+              {availableLessons.map((les) => (
+                <option key={les.id} value={les.id}>
+                  Bài {les.lesson_number}: {les.title}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* BƯỚC 4: CHỌN SỐ LƯỢNG CÂU HỎI */}
+          <div className="space-y-3 pt-3 border-t border-slate-800/80">
+            <label className="text-xs font-bold text-cyan-400 uppercase tracking-wider flex items-center gap-1.5">
+              <SlidersHorizontal className="w-4 h-4" /> 4. Chọn Số Lượng Câu Hỏi Trong Đề:
             </label>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               
-              {/* Option 5 câu */}
               <button
                 type="button"
                 onClick={() => {
@@ -266,7 +372,7 @@ export const QuizGame: React.FC<QuizGameProps> = ({
                 className={`p-4 rounded-2xl border text-left transition-all relative overflow-hidden flex flex-col justify-between ${
                   questionCount === 5
                     ? 'bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border-cyan-400 ring-2 ring-cyan-400/40 shadow-lg shadow-cyan-500/15'
-                    : 'bg-slate-900/90 border-slate-800 hover:border-slate-700 hover:bg-slate-850'
+                    : 'bg-slate-900/90 border-slate-800 hover:border-slate-700'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
@@ -281,7 +387,6 @@ export const QuizGame: React.FC<QuizGameProps> = ({
                 </div>
               </button>
 
-              {/* Option 10 câu */}
               <button
                 type="button"
                 onClick={() => {
@@ -291,7 +396,7 @@ export const QuizGame: React.FC<QuizGameProps> = ({
                 className={`p-4 rounded-2xl border text-left transition-all relative overflow-hidden flex flex-col justify-between ${
                   questionCount === 10
                     ? 'bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border-cyan-400 ring-2 ring-cyan-400/40 shadow-lg shadow-cyan-500/15'
-                    : 'bg-slate-900/90 border-slate-800 hover:border-slate-700 hover:bg-slate-850'
+                    : 'bg-slate-900/90 border-slate-800 hover:border-slate-700'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
@@ -306,7 +411,6 @@ export const QuizGame: React.FC<QuizGameProps> = ({
                 </div>
               </button>
 
-              {/* Option 20 câu */}
               <button
                 type="button"
                 onClick={() => {
@@ -316,7 +420,7 @@ export const QuizGame: React.FC<QuizGameProps> = ({
                 className={`p-4 rounded-2xl border text-left transition-all relative overflow-hidden flex flex-col justify-between ${
                   questionCount === 20
                     ? 'bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border-cyan-400 ring-2 ring-cyan-400/40 shadow-lg shadow-cyan-500/15'
-                    : 'bg-slate-900/90 border-slate-800 hover:border-slate-700 hover:bg-slate-850'
+                    : 'bg-slate-900/90 border-slate-800 hover:border-slate-700'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
@@ -331,7 +435,6 @@ export const QuizGame: React.FC<QuizGameProps> = ({
                 </div>
               </button>
 
-              {/* Option Tất cả câu */}
               <button
                 type="button"
                 onClick={() => {
@@ -341,7 +444,7 @@ export const QuizGame: React.FC<QuizGameProps> = ({
                 className={`p-4 rounded-2xl border text-left transition-all relative overflow-hidden flex flex-col justify-between ${
                   questionCount === 'all'
                     ? 'bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border-cyan-400 ring-2 ring-cyan-400/40 shadow-lg shadow-cyan-500/15'
-                    : 'bg-slate-900/90 border-slate-800 hover:border-slate-700 hover:bg-slate-850'
+                    : 'bg-slate-900/90 border-slate-800 hover:border-slate-700'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
@@ -359,15 +462,13 @@ export const QuizGame: React.FC<QuizGameProps> = ({
             </div>
           </div>
 
-          {/* CÁC TÙY CHỌN THÔNG MINH */}
+          {/* BƯỚC 5: TÙY CHỌN THÔNG MINH */}
           <div className="space-y-3 pt-3 border-t border-slate-800/80">
             <label className="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
-              <Settings2 className="w-4 h-4" /> 2. Tính Năng Chống Nhìn Bài & Trợ Giúp:
+              <Settings2 className="w-4 h-4" /> 5. Tính Năng Chống Nhìn Bài & Trợ Giúp:
             </label>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              
-              {/* Toggle Shuffle Questions */}
               <button
                 type="button"
                 onClick={() => {
@@ -391,7 +492,6 @@ export const QuizGame: React.FC<QuizGameProps> = ({
                 </div>
               </button>
 
-              {/* Toggle Shuffle Options */}
               <button
                 type="button"
                 onClick={() => {
@@ -415,7 +515,6 @@ export const QuizGame: React.FC<QuizGameProps> = ({
                 </div>
               </button>
 
-              {/* Toggle Timer */}
               <button
                 type="button"
                 onClick={() => {
@@ -438,7 +537,6 @@ export const QuizGame: React.FC<QuizGameProps> = ({
                   <p className="text-[10px] text-slate-400">{timerEnabled ? '30 giây / câu' : 'Không giới hạn giờ'}</p>
                 </div>
               </button>
-
             </div>
           </div>
 
@@ -478,11 +576,10 @@ export const QuizGame: React.FC<QuizGameProps> = ({
             Chiến Thắng Đấu Trường Vật Lí!
           </h2>
           <p className="text-sm text-slate-400">
-            Bạn đã hoàn thành xuất sắc bộ đề gồm <strong className="text-cyan-300">{activeQuestions.length} câu hỏi</strong> Vật lí Khối {selectedGrade}
+            Bạn đã hoàn thành xuất sắc bộ đề gồm <strong className="text-cyan-300">{activeQuestions.length} câu hỏi</strong> Vật lí Khối {currentGrade}
           </p>
         </div>
 
-        {/* Thẻ Thống kê thành tích */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
             <p className="text-xs text-slate-400 font-medium">Tổng Điểm</p>
@@ -505,7 +602,6 @@ export const QuizGame: React.FC<QuizGameProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-          {/* Nút chơi lại đề mới ngẫu nhiên */}
           <button
             onClick={startNewQuiz}
             className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-500/25 transition-all"
@@ -513,7 +609,6 @@ export const QuizGame: React.FC<QuizGameProps> = ({
             <RotateCcw className="w-4 h-4" /> Chơi Đề Mới (Xáo Trộn Khác)
           </button>
 
-          {/* Nút đổi cấu hình câu hỏi */}
           <button
             onClick={() => {
               setGameState('setup');
@@ -521,10 +616,9 @@ export const QuizGame: React.FC<QuizGameProps> = ({
             }}
             className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 transition-all"
           >
-            <Settings2 className="w-4 h-4" /> Đổi Số Lượng Câu
+            <Settings2 className="w-4 h-4" /> Đổi Chương / Bài / Số Lượng
           </button>
 
-          {/* Xem bảng vàng */}
           <button
             onClick={onFinishGame}
             className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-cyan-300 font-bold text-sm border border-cyan-500/30 transition-all"
@@ -537,7 +631,7 @@ export const QuizGame: React.FC<QuizGameProps> = ({
   }
 
   // ============================================================================
-  // GIAO DIỆN 2: ĐANG LÀM BÀI TRẮC NGHIỆM (PLAYING)
+  // GIAO DIỆN 2: ĐANG LÀM BÀI (PLAYING)
   // ============================================================================
   if (!currentQ) return null;
 
@@ -546,8 +640,6 @@ export const QuizGame: React.FC<QuizGameProps> = ({
       
       {/* Top Bar: Progress, Timer & Streak */}
       <div className="flex items-center justify-between p-4 rounded-2xl bg-[#0F172A] border border-slate-800 shadow-lg">
-        
-        {/* Câu hỏi số mấy */}
         <div className="flex items-center gap-3">
           <span className="px-3 py-1 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 text-xs font-bold font-display">
             Câu {currentIndex + 1} / {activeQuestions.length}
@@ -568,7 +660,6 @@ export const QuizGame: React.FC<QuizGameProps> = ({
           </div>
         </div>
 
-        {/* Đồng hồ đếm ngược (nếu bật) */}
         {timerEnabled ? (
           <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700">
             <Timer className={`w-4 h-4 ${timeLeft <= 5 ? 'text-rose-400 animate-spin' : 'text-cyan-400'}`} />
@@ -580,7 +671,6 @@ export const QuizGame: React.FC<QuizGameProps> = ({
           <div className="text-xs text-slate-400 font-medium">Không giới hạn giờ</div>
         )}
 
-        {/* Điểm & Streak Combo */}
         <div className="flex items-center gap-3">
           {streak > 1 && (
             <div className="flex items-center gap-1 px-3 py-1 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 text-amber-300 border border-amber-500/40 text-xs font-black animate-pulse">
@@ -593,17 +683,16 @@ export const QuizGame: React.FC<QuizGameProps> = ({
             {score} pts
           </div>
         </div>
-
       </div>
 
       {/* Thẻ Câu Hỏi */}
       <div className="p-6 sm:p-8 rounded-3xl bg-[#0F172A] border border-slate-800 shadow-xl space-y-6">
         
         <div className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                Vật lí Khối {selectedGrade}
+                Vật lí Khối {currentGrade}
               </span>
               <span className="text-[11px] font-semibold text-slate-400 flex items-center gap-1">
                 <HelpCircle className="w-3.5 h-3.5" /> Trắc nghiệm 4 lựa chọn
@@ -674,7 +763,7 @@ export const QuizGame: React.FC<QuizGameProps> = ({
           })}
         </div>
 
-        {/* Lời Giải Chi Tiết sau khi trả lời */}
+        {/* Lời Giải Chi Tiết */}
         {isSubmitted && (
           <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-700/80 space-y-2 animate-in fade-in slide-in-from-top-2">
             <div className="flex items-center gap-2 text-xs font-bold text-amber-400 uppercase tracking-wider">
@@ -696,7 +785,7 @@ export const QuizGame: React.FC<QuizGameProps> = ({
             }}
             className="text-xs font-bold text-slate-400 hover:text-cyan-400 transition-colors"
           >
-            ← Thoát ra chọn lại số lượng câu
+            ← Thoát ra chọn lại bài học / số lượng
           </button>
 
           {!isSubmitted ? (

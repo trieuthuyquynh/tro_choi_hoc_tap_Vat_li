@@ -62,6 +62,7 @@ export type QuestionType = 'multiple_choice' | 'true_false' | 'matching';
 export interface MultipleChoiceQuestion {
   id: string;
   lesson_id: string;
+  chapter_id?: string;
   grade?: GradeLevel;
   question_type: 'multiple_choice';
   content: string; // Hỗ trợ KaTeX $...$
@@ -85,6 +86,7 @@ export interface TrueFalseStatement {
 export interface TrueFalseQuestion {
   id: string;
   lesson_id: string;
+  chapter_id?: string;
   grade?: GradeLevel;
   question_type: 'true_false';
   context: string; // Nội dung dẫn dắt hoặc hiện tượng vật lí
@@ -102,6 +104,7 @@ export interface MatchingPair {
 export interface MatchingQuestion {
   id: string;
   lesson_id: string;
+  chapter_id?: string;
   grade?: GradeLevel;
   question_type: 'matching';
   title: string;

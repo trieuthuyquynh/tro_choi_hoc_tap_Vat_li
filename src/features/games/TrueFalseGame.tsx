@@ -1,17 +1,20 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { TrueFalseQuestion, UserProfile, GradeLevel } from '../../types';
-import { TRUE_FALSE_QUESTIONS } from '../../data/physicsCurriculumData';
+import { TRUE_FALSE_QUESTIONS, CHAPTERS_DATA, LESSONS_DATA } from '../../data/physicsCurriculumData';
 import { PhysicsText } from '../../components/common/Formula';
 import { sound } from '../../utils/audio';
 import { dbService } from '../../lib/supabase';
 import confetti from 'canvas-confetti';
 import { 
   Check, X, Award, RotateCcw, ArrowRight, Lightbulb, CheckCircle2, XCircle, 
-  ShieldQuestion, Settings2, Play, Sparkles, SlidersHorizontal, Shuffle 
+  ShieldQuestion, Settings2, Play, Sparkles, SlidersHorizontal, Shuffle,
+  GraduationCap, Layers, BookOpen
 } from 'lucide-react';
 
 interface TrueFalseGameProps {
   selectedGrade: GradeLevel;
+  initialChapterId?: string;
+  initialLessonId?: string;
   currentUser: UserProfile | null;
   onFinishGame?: () => void;
 }
@@ -29,11 +32,18 @@ function shuffleArray<T>(array: T[]): T[] {
 
 export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
   selectedGrade,
+  initialChapterId,
+  initialLessonId,
   currentUser,
   onFinishGame
 }) => {
   const [gameState, setGameState] = useState<'setup' | 'playing' | 'gameover'>('setup');
   
+  // Bộ lọc Khối Lớp, Chương, Bài học
+  const [currentGrade, setCurrentGrade] = useState<GradeLevel>(selectedGrade);
+  const [currentChapterId, setCurrentChapterId] = useState<string>(initialChapterId || 'all');
+  const [currentLessonId, setCurrentLessonId] = useState<string>(initialLessonId || 'all');
+
   // Cấu hình trước khi chơi
   const [questionCount, setQuestionCount] = useState<QuestionCountOption>(4);
   const [shuffleQuestions, setShuffleQuestions] = useState(true);
@@ -50,14 +60,56 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [totalScore, setTotalScore] = useState(0);
 
-  // Lọc kho câu hỏi nguồn theo khối lớp
-  const rawPool = React.useMemo(() => {
-    let pool = TRUE_FALSE_QUESTIONS.filter(q => q.grade === selectedGrade || !q.grade);
+  // Danh mục chương & bài theo khối lớp
+  const availableChapters = useMemo(() => {
+    return CHAPTERS_DATA.filter(c => c.grade === currentGrade);
+  }, [currentGrade]);
+
+  const availableLessons = useMemo(() => {
+    if (currentChapterId === 'all') {
+      return LESSONS_DATA.filter(l => l.grade === currentGrade);
+    }
+    return LESSONS_DATA.filter(l => l.chapter_id === currentChapterId);
+  }, [currentGrade, currentChapterId]);
+
+  const handleGradeChange = (grade: GradeLevel) => {
+    setCurrentGrade(grade);
+    setCurrentChapterId('all');
+    setCurrentLessonId('all');
+    sound.playClick();
+  };
+
+  const handleChapterChange = (chId: string) => {
+    setCurrentChapterId(chId);
+    setCurrentLessonId('all');
+    sound.playClick();
+  };
+
+  // Lọc kho câu hỏi nguồn
+  const rawPool = useMemo(() => {
+    let pool = TRUE_FALSE_QUESTIONS.filter(q => q.grade === currentGrade || !q.grade);
+
+    if (currentLessonId !== 'all') {
+      const byLesson = pool.filter(q => q.lesson_id === currentLessonId);
+      if (byLesson.length > 0) return byLesson;
+    }
+
+    if (currentChapterId !== 'all') {
+      const lessonIdsInChapter = LESSONS_DATA
+        .filter(l => l.chapter_id === currentChapterId)
+        .map(l => l.id);
+      
+      const byChapter = pool.filter(q => 
+        (q.chapter_id && q.chapter_id === currentChapterId) || 
+        lessonIdsInChapter.includes(q.lesson_id)
+      );
+      if (byChapter.length > 0) return byChapter;
+    }
+
     if (pool.length === 0) pool = TRUE_FALSE_QUESTIONS;
     return pool;
-  }, [selectedGrade]);
+  }, [currentGrade, currentChapterId, currentLessonId]);
 
-  // Khởi động phiên làm bài mới
   const startNewGame = useCallback(() => {
     let pool = [...rawPool];
 
@@ -98,7 +150,6 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
 
     setIsSubmitted(true);
 
-    // Đếm số ý trả lời đúng
     let correctCount = 0;
     currentQ.statements.forEach(st => {
       if (userChoices[st.key] === st.is_correct) {
@@ -106,7 +157,6 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
       }
     });
 
-    // Thang điểm chuẩn THPT: 1 ý = 10%, 2 ý = 25%, 3 ý = 50%, 4 ý = 100%
     const scoreMap = [0, 5, 10, 15, 20];
     const gained = scoreMap[correctCount];
     setTotalScore(prev => prev + gained);
@@ -129,16 +179,15 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
       sound.playVictory();
       confetti({ particleCount: 100, spread: 60 });
 
-      // Lưu kết quả
       const totalMaxScore = activeQuestions.length * 20;
       const accuracy = totalMaxScore > 0 ? Math.round((totalScore / totalMaxScore) * 100) : 0;
 
       dbService.saveGameSession({
-        game_id: 'game-tf-' + selectedGrade,
-        game_title: `Đúng / Sai Vật Lí Cấu Trúc Mới Khối ${selectedGrade} (${activeQuestions.length} câu)`,
+        game_id: 'game-tf-' + currentGrade,
+        game_title: `Đúng / Sai Vật Lí Cấu Trúc Mới Khối ${currentGrade} (${activeQuestions.length} câu)`,
         game_type: 'true_false',
-        lesson_id: currentQ?.lesson_id || 'all',
-        grade: selectedGrade,
+        lesson_id: currentLessonId !== 'all' ? currentLessonId : 'all',
+        grade: currentGrade,
         student_id: currentUser?.id || 'guest',
         student_name: currentUser?.full_name || 'Học Sinh Ẩn Danh',
         score: totalScore,
@@ -157,35 +206,103 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
   if (gameState === 'setup') {
     return (
       <div className="max-w-3xl mx-auto space-y-6 animate-in fade-in zoom-in-95">
-        <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#211A12] to-[#0A101D] border border-amber-500/30 shadow-2xl space-y-4">
+        <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#211A12] to-[#0A101D] border border-amber-500/30 shadow-2xl space-y-5">
           
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-bold font-display">
               <Sparkles className="w-3.5 h-3.5" />
-              CẤU TRÚC ĐỀ THI TỐT NGHIỆP THPT MỚI - KHỐI {selectedGrade}
+              CẤU TRÚC ĐỀ THI TỐT NGHIỆP THPT MỚI - ĐÚNG / SAI
             </div>
             <span className="text-xs text-slate-400 font-medium">
-              Kho câu hỏi hiện có: <strong className="text-amber-300 font-bold">{rawPool.length} bài lớn</strong>
+              Bài tập khả dụng: <strong className="text-amber-300 font-bold">{rawPool.length} bài</strong>
             </span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-black text-white font-display">
-            Chọn Số Lượng Câu Đúng / Sai
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Mỗi bài tập gồm 1 bối cảnh vật lí thực tế và 4 nhận định $a, b, c, d$. 
-            Học sinh cần đánh giá tính Đúng / Sai của từng mệnh đề theo thang điểm phân hóa của Bộ GD&ĐT.
-          </p>
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-black text-white font-display">
+              Chọn Khối Lớp, Chương Học & Số Lượng Đề Đúng / Sai
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+              Mỗi bài tập gồm 1 bối cảnh vật lí thực tế và 4 nhận định $a, b, c, d$ phân hóa.
+            </p>
+          </div>
 
-          {/* CHỌN SỐ LƯỢNG CÂU HỎI */}
-          <div className="space-y-3 pt-2">
+          {/* BƯỚC 1: CHỌN KHỐI LỚP */}
+          <div className="space-y-2.5">
             <label className="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
-              <SlidersHorizontal className="w-4 h-4" /> 1. Chọn Số Lượng Câu Hỏi Trong Đề:
+              <GraduationCap className="w-4 h-4" /> 1. Chọn Khối Lớp:
+            </label>
+            <div className="grid grid-cols-3 gap-3">
+              {([10, 11, 12] as GradeLevel[]).map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => handleGradeChange(g)}
+                  className={`py-3 px-4 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border transition-all ${
+                    currentGrade === g
+                      ? 'bg-gradient-to-r from-amber-500 to-orange-600 border-amber-400 text-white shadow-lg shadow-amber-500/25 scale-[1.02]'
+                      : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800 hover:border-slate-700'
+                  }`}
+                >
+                  <span>🛡️</span> Lớp {g}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* BƯỚC 2: CHỌN CHƯƠNG HỌC */}
+          <div className="space-y-2.5">
+            <label className="text-xs font-bold text-orange-400 uppercase tracking-wider flex items-center gap-1.5">
+              <Layers className="w-4 h-4" /> 2. Chọn Chương Học:
+            </label>
+            <select
+              value={currentChapterId}
+              onChange={(e) => handleChapterChange(e.target.value)}
+              className="w-full p-3.5 rounded-2xl bg-slate-900 border border-slate-800 text-slate-200 text-xs sm:text-sm font-medium focus:outline-none focus:border-amber-500 transition-colors"
+            >
+              <option value="all">🌟 Tất Cả Các Chương — Khối {currentGrade}</option>
+              {availableChapters.map((ch) => (
+                <option key={ch.id} value={ch.id}>
+                  Chương {ch.chapter_number}: {ch.title}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* BƯỚC 3: CHỌN BÀI HỌC */}
+          <div className="space-y-2.5">
+            <label className="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+              <BookOpen className="w-4 h-4" /> 3. Chọn Bài Học (Tùy chọn):
+            </label>
+            <select
+              value={currentLessonId}
+              onChange={(e) => {
+                setCurrentLessonId(e.target.value);
+                sound.playClick();
+              }}
+              className="w-full p-3.5 rounded-2xl bg-slate-900 border border-slate-800 text-slate-200 text-xs sm:text-sm font-medium focus:outline-none focus:border-amber-500 transition-colors"
+            >
+              <option value="all">
+                {currentChapterId === 'all' 
+                  ? '📑 Tất Cả Các Bài trong Khối ' + currentGrade 
+                  : '📑 Tất Cả Các Bài trong Chương đang chọn'}
+              </option>
+              {availableLessons.map((les) => (
+                <option key={les.id} value={les.id}>
+                  Bài {les.lesson_number}: {les.title}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* BƯỚC 4: CHỌN SỐ LƯỢNG CÂU HỎI */}
+          <div className="space-y-3 pt-3 border-t border-slate-800/80">
+            <label className="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+              <SlidersHorizontal className="w-4 h-4" /> 4. Chọn Số Lượng Câu Hỏi Trong Đề:
             </label>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               
-              {/* 2 câu (8 ý) */}
               <button
                 type="button"
                 onClick={() => {
@@ -210,7 +327,6 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
                 </div>
               </button>
 
-              {/* 4 câu (16 ý) */}
               <button
                 type="button"
                 onClick={() => {
@@ -235,7 +351,6 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
                 </div>
               </button>
 
-              {/* 8 câu (32 ý) */}
               <button
                 type="button"
                 onClick={() => {
@@ -260,7 +375,6 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
                 </div>
               </button>
 
-              {/* Toàn bộ câu */}
               <button
                 type="button"
                 onClick={() => {
@@ -288,12 +402,8 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
             </div>
           </div>
 
-          {/* TÙY CHỌN XÁO TRỘN */}
+          {/* BƯỚC 5: TÙY CHỌN XÁO TRỘN */}
           <div className="space-y-3 pt-3 border-t border-slate-800/80">
-            <label className="text-xs font-bold text-cyan-400 uppercase tracking-wider flex items-center gap-1.5">
-              <Settings2 className="w-4 h-4" /> 2. Tính Năng Xáo Trộn Đề Thi:
-            </label>
-
             <button
               type="button"
               onClick={() => {
@@ -350,7 +460,7 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
           Hoàn Thành Chuyên Đề Đúng / Sai!
         </h2>
         <p className="text-sm text-slate-400">
-          Bạn đã hoàn thành bộ đề gồm <strong className="text-amber-300">{activeQuestions.length} câu</strong> ({activeQuestions.length * 4} nhận định) Vật lí Khối {selectedGrade}.
+          Bạn đã hoàn thành bộ đề gồm <strong className="text-amber-300">{activeQuestions.length} câu</strong> ({activeQuestions.length * 4} nhận định) Vật lí Khối {currentGrade}.
         </p>
 
         <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-around">
@@ -381,7 +491,7 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
             }}
             className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700"
           >
-            <Settings2 className="w-4 h-4" /> Đổi Số Lượng Câu
+            <Settings2 className="w-4 h-4" /> Đổi Chương / Bài / Số Lượng
           </button>
 
           <button
@@ -403,11 +513,10 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       
-      {/* Header Info */}
       <div className="flex items-center justify-between p-4 rounded-2xl bg-[#0F172A] border border-slate-800">
         <div className="flex items-center gap-2">
           <span className="px-3 py-1 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 text-xs font-bold font-display">
-            Cấu Trúc Đề THPT Mới
+            Vật lí Khối {currentGrade} - Cấu Trúc THPT Mới
           </span>
           <span className="text-xs text-slate-400 font-medium">
             Câu {currentIndex + 1} / {activeQuestions.length} (Gồm 4 nhận định a, b, c, d)
@@ -418,7 +527,6 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
         </div>
       </div>
 
-      {/* Bối cảnh hiện tượng Vật lí */}
       <div className="p-6 sm:p-8 rounded-3xl bg-[#0F172A] border border-slate-800 shadow-xl space-y-6">
         
         <div className="space-y-2 border-b border-slate-800/80 pb-5">
@@ -437,7 +545,6 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
           </h3>
         </div>
 
-        {/* 4 Nhận định a, b, c, d */}
         <div className="space-y-3.5">
           {currentQ.statements.map((st) => {
             const userChoice = userChoices[st.key];
@@ -452,7 +559,6 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
               <div key={st.key} className={`p-4 rounded-2xl border transition-all ${rowBg}`}>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   
-                  {/* Nội dung nhận định */}
                   <div className="flex items-start gap-3">
                     <span className="w-7 h-7 rounded-xl bg-slate-800 text-cyan-400 font-black text-xs flex items-center justify-center shrink-0 uppercase font-display">
                       {st.key}
@@ -462,7 +568,6 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
                     </div>
                   </div>
 
-                  {/* Nút Chọn ĐÚNG / SAI */}
                   <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                     <button
                       disabled={isSubmitted}
@@ -491,7 +596,6 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
 
                 </div>
 
-                {/* Giải thích chi tiết sau khi nộp */}
                 {isSubmitted && st.explanation && (
                   <div className="mt-3 pt-3 border-t border-slate-800 text-xs flex items-start gap-2">
                     {st.is_correct ? (
@@ -513,7 +617,6 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
           })}
         </div>
 
-        {/* Nút Nộp Bài & Tiếp Tục */}
         <div className="flex items-center justify-between pt-2">
           <button
             onClick={() => {
@@ -522,7 +625,7 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
             }}
             className="text-xs font-bold text-slate-400 hover:text-amber-400 transition-colors"
           >
-            ← Thoát ra chọn lại số lượng câu
+            ← Thoát ra chọn lại bài học / số lượng
           </button>
 
           {!isSubmitted ? (

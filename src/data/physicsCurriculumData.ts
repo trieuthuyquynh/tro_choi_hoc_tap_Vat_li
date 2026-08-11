@@ -214,6 +214,41 @@ export const LESSONS_DATA: Lesson[] = [
     ]
   },
 
+  {
+    id: 'les-10-4-1',
+    chapter_id: 'ch-10-4',
+    grade: 10,
+    lesson_number: 5,
+    title: 'Động lượng & Định luật bảo toàn động lượng',
+    summary: 'Động lượng, xung lượng của lực, hệ kín và định luật bảo toàn động lượng, ứng dụng trong chuyển động bằng phản lực và va chạm.',
+    key_formulas: [
+      '\\vec{p} = m\\vec{v}',
+      '\\Delta \\vec{p} = \\vec{F} \\cdot \\Delta t',
+      '\\vec{p}_1 + \\vec{p}_2 = \\text{hằng số}'
+    ],
+    objectives: [
+      'Xác định vectơ động lượng của vật và hệ vật.',
+      'Vận dụng định luật bảo toàn động lượng giải bài toán súng giật và va chạm mềm.'
+    ]
+  },
+  {
+    id: 'les-10-5-1',
+    chapter_id: 'ch-10-5',
+    grade: 10,
+    lesson_number: 6,
+    title: 'Chuyển động tròn đều & Biến dạng đàn hồi',
+    summary: 'Tốc độ góc, gia tốc hướng tâm, lực hướng tâm và định luật Hooke về độ biến dạng kéo/nén của lò xo.',
+    key_formulas: [
+      'v = \\omega r, \\quad a_{ht} = \\frac{v^2}{r} = \\omega^2 r',
+      'F_{ht} = m a_{ht} = m\\frac{v^2}{r}',
+      'F_{dh} = k|\\Delta l|'
+    ],
+    objectives: [
+      'Tính toán gia tốc và lực hướng tâm của vật chuyển động tròn đều.',
+      'Vận dụng định luật Hooke tính độ cứng và độ biến dạng của lò xo.'
+    ]
+  },
+
   // Lớp 11
   {
     id: 'les-11-1-1',
@@ -253,10 +288,28 @@ export const LESSONS_DATA: Lesson[] = [
     ]
   },
   {
+    id: 'les-11-3-1',
+    chapter_id: 'ch-11-3',
+    grade: 11,
+    lesson_number: 3,
+    title: 'Điện trường & Điện thế - Tụ điện',
+    summary: 'Định luật Coulomb, cường độ điện trường, đường sức điện, công lực điện trường, điện thế, hiệu điện thế và năng lượng điện trường tụ điện.',
+    key_formulas: [
+      'F = k\\frac{|q_1 q_2|}{r^2}',
+      'E = \\frac{F}{q} = k\\frac{|Q|}{r^2}',
+      'U = E \\cdot d, \\quad C = \\frac{Q}{U}',
+      'W_e = \\frac{1}{2}CU^2 = \\frac{Q^2}{2C}'
+    ],
+    objectives: [
+      'Tính cường độ điện trường do điện tích điểm và hệ điện tích gây ra.',
+      'Phân tích năng lượng tích lũy trong tụ điện.'
+    ]
+  },
+  {
     id: 'les-11-4-1',
     chapter_id: 'ch-11-4',
     grade: 11,
-    lesson_number: 3,
+    lesson_number: 4,
     title: 'Định luật Ohm cho toàn mạch',
     summary: 'Suất điện động và điện trở trong của nguồn điện, định luật Ohm toàn mạch, hiện tượng đoản mạch và hiệu suất nguồn điện.',
     key_formulas: [
@@ -267,6 +320,24 @@ export const LESSONS_DATA: Lesson[] = [
     objectives: [
       'Phân tích mạch điện một chiều kín gồm nguồn và điện trở ngoài.',
       'Đánh giá hiện tượng đoản mạch và biện pháp an toàn điện.'
+    ]
+  },
+  {
+    id: 'les-11-5-1',
+    chapter_id: 'ch-11-5',
+    grade: 11,
+    lesson_number: 5,
+    title: 'Từ trường & Cảm ứng điện từ',
+    summary: 'Cảm ứng từ, lực từ tác dụng lên đoạn dây dẫn mang dòng điện, lực Lorentz, từ thông và hiện tượng cảm ứng điện từ Faraday.',
+    key_formulas: [
+      'F = I B l \\sin\\alpha',
+      'f = |q| v B \\sin\\alpha',
+      '\\Phi = B S \\cos\\alpha',
+      'e_c = -\\frac{\\Delta \\Phi}{\\Delta t}'
+    ],
+    objectives: [
+      'Xác định quy tắc bàn tay trái tìm chiều lực từ và lực Lorentz.',
+      'Áp dụng định luật Faraday và Lenz xác định suất điện động và chiều dòng điện cảm ứng.'
     ]
   },
 
@@ -308,10 +379,27 @@ export const LESSONS_DATA: Lesson[] = [
     ]
   },
   {
+    id: 'les-12-3-1',
+    chapter_id: 'ch-12-3',
+    grade: 12,
+    lesson_number: 3,
+    title: 'Từ trường nâng cao & Hiện tượng tự cảm',
+    summary: 'Từ trường của dòng điện chạy trong dây dẫn thẳng dài, ống dây hình trụ, hiện tượng tự cảm, hệ số tự cảm và năng lượng từ trường trong ống dây.',
+    key_formulas: [
+      'B = 2 \\times 10^{-7}\\frac{I}{r}, \\quad B = 4\\pi \\times 10^{-7} n I',
+      'L = 4\\pi \\times 10^{-7} \\frac{N^2}{l} S',
+      'e_{tc} = -L\\frac{\\Delta i}{\\Delta t}, \\quad W_{tu} = \\frac{1}{2}Li^2'
+    ],
+    objectives: [
+      'Tính cảm ứng từ của các dạng dây dẫn đặc biệt.',
+      'Tính suất điện động tự cảm và năng lượng từ trường ống dây.'
+    ]
+  },
+  {
     id: 'les-12-4-1',
     chapter_id: 'ch-12-4',
     grade: 12,
-    lesson_number: 3,
+    lesson_number: 4,
     title: 'Cấu tạo hạt nhân & Năng lượng liên kết',
     summary: 'Proton, neutron, số khối, độ hụt khối, hệ thức Einstein, năng lượng liên kết riêng quyết định độ bền vững của hạt nhân.',
     key_formulas: [

@@ -1,17 +1,19 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { MatchingQuestion, UserProfile, GradeLevel } from '../../types';
-import { MATCHING_QUESTIONS } from '../../data/physicsCurriculumData';
+import { MATCHING_QUESTIONS, CHAPTERS_DATA, LESSONS_DATA } from '../../data/physicsCurriculumData';
 import { PhysicsText } from '../../components/common/Formula';
 import { sound } from '../../utils/audio';
 import { dbService } from '../../lib/supabase';
 import confetti from 'canvas-confetti';
 import { 
   Sparkles, Award, RotateCcw, ArrowRight, Zap, CheckCircle2, 
-  Settings2, Play, SlidersHorizontal, Shuffle 
+  Settings2, Play, SlidersHorizontal, Shuffle, GraduationCap, Layers, BookOpen 
 } from 'lucide-react';
 
 interface MatchingGameProps {
   selectedGrade: GradeLevel;
+  initialChapterId?: string;
+  initialLessonId?: string;
   currentUser: UserProfile | null;
   onFinishGame?: () => void;
 }
@@ -29,15 +31,68 @@ function shuffleArray<T>(array: T[]): T[] {
 
 export const MatchingGame: React.FC<MatchingGameProps> = ({
   selectedGrade,
+  initialChapterId,
+  initialLessonId,
   currentUser,
   onFinishGame
 }) => {
   const [gameState, setGameState] = useState<'setup' | 'playing' | 'gameover'>('setup');
+  
+  // Bộ lọc Khối Lớp, Chương, Bài học
+  const [currentGrade, setCurrentGrade] = useState<GradeLevel>(selectedGrade);
+  const [currentChapterId, setCurrentChapterId] = useState<string>(initialChapterId || 'all');
+  const [currentLessonId, setCurrentLessonId] = useState<string>(initialLessonId || 'all');
+
   const [pairCount, setPairCount] = useState<PairCountOption>(4);
 
-  const rawQuestion: MatchingQuestion = 
-    MATCHING_QUESTIONS.find(q => q.grade === selectedGrade || q.id.includes(String(selectedGrade))) || 
-    MATCHING_QUESTIONS[0];
+  // Danh mục chương & bài
+  const availableChapters = useMemo(() => {
+    return CHAPTERS_DATA.filter(c => c.grade === currentGrade);
+  }, [currentGrade]);
+
+  const availableLessons = useMemo(() => {
+    if (currentChapterId === 'all') {
+      return LESSONS_DATA.filter(l => l.grade === currentGrade);
+    }
+    return LESSONS_DATA.filter(l => l.chapter_id === currentChapterId);
+  }, [currentGrade, currentChapterId]);
+
+  const handleGradeChange = (grade: GradeLevel) => {
+    setCurrentGrade(grade);
+    setCurrentChapterId('all');
+    setCurrentLessonId('all');
+    sound.playClick();
+  };
+
+  const handleChapterChange = (chId: string) => {
+    setCurrentChapterId(chId);
+    setCurrentLessonId('all');
+    sound.playClick();
+  };
+
+  // Lọc kho câu hỏi nguồn
+  const rawQuestion: MatchingQuestion = useMemo(() => {
+    let list = MATCHING_QUESTIONS.filter(q => q.grade === currentGrade || q.id.includes(String(currentGrade)));
+    
+    if (currentLessonId !== 'all') {
+      const byLesson = list.find(q => q.lesson_id === currentLessonId);
+      if (byLesson) return byLesson;
+    }
+
+    if (currentChapterId !== 'all') {
+      const lessonIdsInChapter = LESSONS_DATA
+        .filter(l => l.chapter_id === currentChapterId)
+        .map(l => l.id);
+      
+      const byChapter = list.find(q => 
+        (q.chapter_id && q.chapter_id === currentChapterId) || 
+        lessonIdsInChapter.includes(q.lesson_id)
+      );
+      if (byChapter) return byChapter;
+    }
+
+    return list[0] || MATCHING_QUESTIONS[0];
+  }, [currentGrade, currentChapterId, currentLessonId]);
 
   const [activePairs, setActivePairs] = useState<{ id: string; left_text: string; right_text: string }[]>([]);
   const [leftItems, setLeftItems] = useState<{ id: string; text: string }[]>([]);
@@ -76,7 +131,6 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({
     sound.playClick();
   }, [rawQuestion, pairCount]);
 
-  // Khi người dùng click chọn một thẻ bên trái
   const handleLeftClick = (id: string) => {
     if (matchedPairIds.includes(id)) return;
     setSelectedLeft(id);
@@ -87,7 +141,6 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({
     }
   };
 
-  // Khi người dùng click chọn một thẻ bên phải
   const handleRightClick = (id: string) => {
     if (matchedPairIds.includes(id)) return;
     setSelectedRight(id);
@@ -98,10 +151,8 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({
     }
   };
 
-  // Kiểm tra 2 thẻ có khớp nhau không
   const checkMatch = (leftId: string, rightId: string) => {
     if (leftId === rightId) {
-      // Đúng cặp!
       const newMatched = [...matchedPairIds, leftId];
       setMatchedPairIds(newMatched);
       setScore(prev => prev + 15);
@@ -111,7 +162,6 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({
       setSelectedLeft(null);
       setSelectedRight(null);
 
-      // Nếu đã nối hết tất cả các cặp
       if (newMatched.length === activePairs.length) {
         setGameState('gameover');
         sound.playVictory();
@@ -119,11 +169,11 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({
 
         const timeSpent = Math.round((Date.now() - startTime) / 1000);
         dbService.saveGameSession({
-          game_id: 'game-match-' + selectedGrade,
+          game_id: 'game-match-' + currentGrade,
           game_title: `${rawQuestion.title} (${activePairs.length} cặp)`,
           game_type: 'matching',
           lesson_id: rawQuestion.lesson_id,
-          grade: selectedGrade,
+          grade: currentGrade,
           student_id: currentUser?.id || 'guest',
           student_name: currentUser?.full_name || 'Học Sinh Ẩn Danh',
           score: (score + 15),
@@ -135,7 +185,6 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({
         });
       }
     } else {
-      // Nối sai
       sound.playWrong();
       setWrongPairIds([leftId, rightId]);
       setTimeout(() => {
@@ -152,35 +201,103 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({
   if (gameState === 'setup') {
     return (
       <div className="max-w-3xl mx-auto space-y-6 animate-in fade-in zoom-in-95">
-        <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#10241E] to-[#0A101D] border border-emerald-500/30 shadow-2xl space-y-4">
+        <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#10241E] to-[#0A101D] border border-emerald-500/30 shadow-2xl space-y-5">
           
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold font-display">
               <Sparkles className="w-3.5 h-3.5" />
-              GHÉP ĐÔI KHÁI NIỆM & CÔNG THỨC - KHỐI {selectedGrade}
+              GHÉP ĐÔI KHÁI NIỆM & CÔNG THỨC VẬT LÍ
             </div>
             <span className="text-xs text-slate-400 font-medium">
-              Kho cặp nối hiện có: <strong className="text-emerald-300 font-bold">{rawQuestion.pairs.length} cặp</strong>
+              Cặp nối khả dụng: <strong className="text-emerald-300 font-bold">{rawQuestion.pairs.length} cặp</strong>
             </span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-black text-white font-display">
-            Chọn Số Lượng Cặp Thẻ Ghép Nối
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Nối các đại lượng với đơn vị SI hoặc ghép hiện tượng với bản chất vật lí. 
-            Mỗi lần chơi hệ thống sẽ xáo trộn ngẫu nhiên vị trí ở 2 cột để rèn luyện trí nhớ phản xạ.
-          </p>
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-black text-white font-display">
+              Chọn Khối Lớp, Chương Học & Số Lượng Cặp Thẻ
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+              Nối đại lượng với đơn vị SI hoặc ghép hiện tượng với bản chất vật lí tương ứng.
+            </p>
+          </div>
 
-          {/* CHỌN SỐ LƯỢNG CẶP */}
-          <div className="space-y-3 pt-2">
+          {/* BƯỚC 1: CHỌN KHỐI LỚP */}
+          <div className="space-y-2.5">
             <label className="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
-              <SlidersHorizontal className="w-4 h-4" /> 1. Chọn Số Lượng Cặp Ghép Nối:
+              <GraduationCap className="w-4 h-4" /> 1. Chọn Khối Lớp:
+            </label>
+            <div className="grid grid-cols-3 gap-3">
+              {([10, 11, 12] as GradeLevel[]).map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => handleGradeChange(g)}
+                  className={`py-3 px-4 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border transition-all ${
+                    currentGrade === g
+                      ? 'bg-gradient-to-r from-emerald-500 to-teal-600 border-emerald-400 text-white shadow-lg shadow-emerald-500/25 scale-[1.02]'
+                      : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800 hover:border-slate-700'
+                  }`}
+                >
+                  <span>⚡</span> Lớp {g}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* BƯỚC 2: CHỌN CHƯƠNG HỌC */}
+          <div className="space-y-2.5">
+            <label className="text-xs font-bold text-teal-400 uppercase tracking-wider flex items-center gap-1.5">
+              <Layers className="w-4 h-4" /> 2. Chọn Chương Học:
+            </label>
+            <select
+              value={currentChapterId}
+              onChange={(e) => handleChapterChange(e.target.value)}
+              className="w-full p-3.5 rounded-2xl bg-slate-900 border border-slate-800 text-slate-200 text-xs sm:text-sm font-medium focus:outline-none focus:border-emerald-500 transition-colors"
+            >
+              <option value="all">🌟 Tất Cả Các Chương — Khối {currentGrade}</option>
+              {availableChapters.map((ch) => (
+                <option key={ch.id} value={ch.id}>
+                  Chương {ch.chapter_number}: {ch.title}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* BƯỚC 3: CHỌN BÀI HỌC */}
+          <div className="space-y-2.5">
+            <label className="text-xs font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-1.5">
+              <BookOpen className="w-4 h-4" /> 3. Chọn Bài Học (Tùy chọn):
+            </label>
+            <select
+              value={currentLessonId}
+              onChange={(e) => {
+                setCurrentLessonId(e.target.value);
+                sound.playClick();
+              }}
+              className="w-full p-3.5 rounded-2xl bg-slate-900 border border-slate-800 text-slate-200 text-xs sm:text-sm font-medium focus:outline-none focus:border-emerald-500 transition-colors"
+            >
+              <option value="all">
+                {currentChapterId === 'all' 
+                  ? '📑 Tất Cả Các Bài trong Khối ' + currentGrade 
+                  : '📑 Tất Cả Các Bài trong Chương đang chọn'}
+              </option>
+              {availableLessons.map((les) => (
+                <option key={les.id} value={les.id}>
+                  Bài {les.lesson_number}: {les.title}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* BƯỚC 4: CHỌN SỐ LƯỢNG CẶP */}
+          <div className="space-y-3 pt-3 border-t border-slate-800/80">
+            <label className="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+              <SlidersHorizontal className="w-4 h-4" /> 4. Chọn Số Lượng Cặp Ghép Nối:
             </label>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               
-              {/* 4 cặp */}
               <button
                 type="button"
                 onClick={() => {
@@ -205,7 +322,6 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({
                 </div>
               </button>
 
-              {/* 6 cặp */}
               <button
                 type="button"
                 onClick={() => {
@@ -230,7 +346,6 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({
                 </div>
               </button>
 
-              {/* Tất cả */}
               <button
                 type="button"
                 onClick={() => {
@@ -287,7 +402,7 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({
           Hoàn Hảo! Nối Cặp Thành Công
         </h2>
         <p className="text-sm text-slate-400">
-          Bạn đã ghép đôi chính xác 100% toàn bộ <strong className="text-emerald-300">{activePairs.length} cặp</strong> đại lượng và khái niệm vật lí!
+          Bạn đã ghép đôi chính xác 100% toàn bộ <strong className="text-emerald-300">{activePairs.length} cặp</strong> đại lượng và khái niệm Vật lí Khối {currentGrade}!
         </p>
 
         <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-around">
@@ -318,7 +433,7 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({
             }}
             className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700"
           >
-            <Settings2 className="w-4 h-4" /> Đổi Số Lượng Cặp
+            <Settings2 className="w-4 h-4" /> Đổi Chương / Bài / Số Cặp
           </button>
 
           <button
@@ -338,12 +453,11 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       
-      {/* Header Info */}
       <div className="flex items-center justify-between p-4 rounded-2xl bg-[#0F172A] border border-slate-800">
         <div>
           <h3 className="text-base font-bold text-white flex items-center gap-2">
             <Zap className="w-4 h-4 text-cyan-400" />
-            {rawQuestion.title}
+            Vật lí Khối {currentGrade}: {rawQuestion.title}
           </h3>
           <p className="text-xs text-slate-400">{rawQuestion.description}</p>
         </div>
@@ -357,11 +471,9 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({
         </div>
       </div>
 
-      {/* Đấu Trường Ghép Cặp 2 Cột */}
       <div className="p-6 sm:p-8 rounded-3xl bg-[#0F172A] border border-slate-800 shadow-xl">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           
-          {/* Cột Bên Trái */}
           <div className="space-y-3">
             <p className="text-xs font-bold text-cyan-400 uppercase tracking-wider mb-2 flex items-center justify-between">
               <span>1. Chọn Khái Niệm / Đại Lượng:</span>
@@ -397,7 +509,6 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({
             })}
           </div>
 
-          {/* Cột Bên Phải */}
           <div className="space-y-3">
             <p className="text-xs font-bold text-amber-400 uppercase tracking-wider mb-2 flex items-center justify-between">
               <span>2. Ghép Đơn Vị / Định Nghĩa / Bản Chất:</span>
@@ -435,7 +546,6 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({
 
         </div>
 
-        {/* Gợi ý tương tác & Thoát */}
         <div className="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
           <button
             onClick={() => {
@@ -444,7 +554,7 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({
             }}
             className="font-bold text-slate-400 hover:text-emerald-400 transition-colors"
           >
-            ← Đổi số lượng cặp
+            ← Đổi chương / bài học / số lượng cặp
           </button>
           <span>💡 Chọn 1 thẻ ở cột trái và 1 thẻ tương ứng ở cột phải để nối liên kết!</span>
         </div>
