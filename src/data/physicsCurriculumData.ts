@@ -514,16 +514,170 @@ export const MULTIPLE_CHOICE_QUESTIONS: MultipleChoiceQuestion[] = [
   {
     id: 'mcq-12-3',
     lesson_id: 'les-12-4-1',
+    grade: 12,
     question_type: 'multiple_choice',
     content: 'Đại lượng nào sau đây đặc trưng cho mức độ bền vững của một hạt nhân nguyên tử?',
     options: [
-      { key: 'A', text: 'Năng lượng liên kết riêng ($\\\\varepsilon = E_{lk}/A$)' },
+      { key: 'A', text: 'Năng lượng liên kết riêng ($\\varepsilon = E_{lk}/A$)' },
       { key: 'B', text: 'Năng lượng liên kết toàn phần ($E_{lk}$)' },
       { key: 'C', text: 'Độ hụt khối $\\Delta m$' },
       { key: 'D', text: 'Tổng số nucleon trong hạt nhân ($A$)' }
     ],
     correct_answer: 'A',
     explanation: 'Năng lượng liên kết riêng (năng lượng liên kết tính trên một nucleon) càng lớn thì hạt nhân càng bền vững. Hạt nhân có $50 < A < 80$ (như Sắt $^{56}\\text{Fe}$) bền vững nhất.',
+    difficulty: 'medium',
+    points: 10
+  },
+  {
+    id: 'mcq-10-4',
+    lesson_id: 'les-10-3-1',
+    grade: 10,
+    question_type: 'multiple_choice',
+    content: 'Một vật có khối lượng $m = 2\\text{ kg}$ đang chuyển động với vận tốc $v = 6\\text{ m/s}$. Động năng của vật là:',
+    options: [
+      { key: 'A', text: '$W_d = 36\\text{ J}$' },
+      { key: 'B', text: '$W_d = 12\\text{ J}$' },
+      { key: 'C', text: '$W_d = 72\\text{ J}$' },
+      { key: 'D', text: '$W_d = 18\\text{ J}$' }
+    ],
+    correct_answer: 'A',
+    explanation: 'Công thức tính động năng: $W_d = \\frac{1}{2}mv^2 = \\frac{1}{2} \\times 2 \\times 6^2 = 36\\text{ J}$.',
+    difficulty: 'easy',
+    points: 10
+  },
+  {
+    id: 'mcq-10-5',
+    lesson_id: 'les-10-3-1',
+    grade: 10,
+    question_type: 'multiple_choice',
+    content: 'Công của lực tác dụng làm vật dịch chuyển quãng đường $s$ theo hướng hợp với hướng lực một góc $\\alpha$ được xác định bằng công thức:',
+    options: [
+      { key: 'A', text: '$A = F \\cdot s \\cdot \\cos\\alpha$' },
+      { key: 'B', text: '$A = F \\cdot s \\cdot \\sin\\alpha$' },
+      { key: 'C', text: '$A = \\frac{F \\cdot s}{\\cos\\alpha}$' },
+      { key: 'D', text: '$A = F \\cdot s \\cdot \\tan\\alpha$' }
+    ],
+    correct_answer: 'A',
+    explanation: 'Công cơ học là tích vô hướng: $A = \\vec{F} \\cdot \\vec{s} = F \\cdot s \\cdot \\cos\\alpha$.',
+    difficulty: 'easy',
+    points: 10
+  },
+  {
+    id: 'mcq-10-6',
+    lesson_id: 'les-10-4-1',
+    grade: 10,
+    question_type: 'multiple_choice',
+    content: 'Một quả bóng khối lượng $m = 0{,}5\\text{ kg}$ bay với vận tốc $v = 10\\text{ m/s}$. Độ lớn động lượng của quả bóng là:',
+    options: [
+      { key: 'A', text: '$p = 5\\text{ kg}\\cdot\\text{m/s}$' },
+      { key: 'B', text: '$p = 50\\text{ kg}\\cdot\\text{m/s}$' },
+      { key: 'C', text: '$p = 20\\text{ kg}\\cdot\\text{m/s}$' },
+      { key: 'D', text: '$p = 2{,}5\\text{ kg}\\cdot\\text{m/s}$' }
+    ],
+    correct_answer: 'A',
+    explanation: 'Động lượng: $p = m \\cdot v = 0{,}5 \\times 10 = 5\\text{ kg}\\cdot\\text{m/s}$.',
+    difficulty: 'easy',
+    points: 10
+  },
+  {
+    id: 'mcq-10-7',
+    lesson_id: 'les-10-5-1',
+    grade: 10,
+    question_type: 'multiple_choice',
+    content: 'Một vật chuyển động tròn đều bán kính quỹ đạo $r = 0{,}5\\text{ m}$ với tốc độ dài $v = 2\\text{ m/s}$. Gia tốc hướng tâm của vật là:',
+    options: [
+      { key: 'A', text: '$a_{ht} = 8\\text{ m/s}^2$' },
+      { key: 'B', text: '$a_{ht} = 4\\text{ m/s}^2$' },
+      { key: 'C', text: '$a_{ht} = 2\\text{ m/s}^2$' },
+      { key: 'D', text: '$a_{ht} = 1\\text{ m/s}^2$' }
+    ],
+    correct_answer: 'A',
+    explanation: '$a_{ht} = \\frac{v^2}{r} = \\frac{2^2}{0{,}5} = 8\\text{ m/s}^2$.',
+    difficulty: 'easy',
+    points: 10
+  },
+  {
+    id: 'mcq-11-3',
+    lesson_id: 'les-11-1-1',
+    grade: 11,
+    question_type: 'multiple_choice',
+    content: 'Một con lắc đơn có chiều dài dây treo $l = 1\\text{ m}$ dao động tại nơi có gia tốc trọng trường $g = \\pi^2\\text{ m/s}^2$. Chu kì dao động của con lắc đơn là:',
+    options: [
+      { key: 'A', text: '$T = 2\\text{ s}$' },
+      { key: 'B', text: '$T = 1\\text{ s}$' },
+      { key: 'C', text: '$T = 4\\text{ s}$' },
+      { key: 'D', text: '$T = 0{,}5\\text{ s}$' }
+    ],
+    correct_answer: 'A',
+    explanation: 'Chu kì con lắc đơn: $T = 2\\pi\\sqrt{\\frac{l}{g}} = 2\\pi\\sqrt{\\frac{1}{\\pi^2}} = 2\\text{ s}$.',
+    difficulty: 'easy',
+    points: 10
+  },
+  {
+    id: 'mcq-11-4',
+    lesson_id: 'les-11-2-1',
+    grade: 11,
+    question_type: 'multiple_choice',
+    content: 'Trong hiện tượng giao thoa sóng cơ trên mặt nước với 2 nguồn đồng pha, những điểm dao động với biên độ cực đại có hiệu đường đi thoả mãn:',
+    options: [
+      { key: 'A', text: '$d_2 - d_1 = k\\lambda \\quad (k \\in \\mathbb{Z})$' },
+      { key: 'B', text: '$d_2 - d_1 = (k + 0{,}5)\\lambda \\quad (k \\in \\mathbb{Z})$' },
+      { key: 'C', text: '$d_2 - d_1 = (2k + 1)\\frac{\\lambda}{4} \\quad (k \\in \\mathbb{Z})$' },
+      { key: 'D', text: '$d_2 - d_1 = k\\frac{\\lambda}{2} \\quad (k \\in \\mathbb{Z})$' }
+    ],
+    correct_answer: 'A',
+    explanation: 'Với 2 nguồn kết hợp cùng pha, điều kiện cực đại là hiệu khoảng cách bằng số nguyên lần bước sóng: $d_2 - d_1 = k\\lambda$.',
+    difficulty: 'medium',
+    points: 10
+  },
+  {
+    id: 'mcq-11-5',
+    lesson_id: 'les-11-4-1',
+    grade: 11,
+    question_type: 'multiple_choice',
+    content: 'Một mạch điện kín gồm nguồn điện có suất điện động $\\mathcal{E} = 12\\text{ V}$, điện trở trong $r = 1\\,\\Omega$ và điện trở mạch ngoài $R = 5\\,\\Omega$. Cường độ dòng điện trong mạch là:',
+    options: [
+      { key: 'A', text: '$I = 2\\text{ A}$' },
+      { key: 'B', text: '$I = 2{,}4\\text{ A}$' },
+      { key: 'C', text: '$I = 12\\text{ A}$' },
+      { key: 'D', text: '$I = 0{,}5\\text{ A}$' }
+    ],
+    correct_answer: 'A',
+    explanation: 'Định luật Ohm cho toàn mạch: $I = \\frac{\\mathcal{E}}{R + r} = \\frac{12}{5 + 1} = 2\\text{ A}$.',
+    difficulty: 'easy',
+    points: 10
+  },
+  {
+    id: 'mcq-12-4',
+    lesson_id: 'les-12-1-1',
+    grade: 12,
+    question_type: 'multiple_choice',
+    content: 'Nhiệt lượng cần cung cấp để làm nóng chảy hoàn toàn một khối nước đá $m = 2\\text{ kg}$ ở $0^\\circ\\text{C}$ (nhiệt nóng chảy riêng $\\lambda = 3{,}4 \\times 10^5\\text{ J/kg}$) là:',
+    options: [
+      { key: 'A', text: '$Q = 6{,}8 \\times 10^5\\text{ J}$' },
+      { key: 'B', text: '$Q = 1{,}7 \\times 10^5\\text{ J}$' },
+      { key: 'C', text: '$Q = 3{,}4 \\times 10^5\\text{ J}$' },
+      { key: 'D', text: '$Q = 13{,}6 \\times 10^5\\text{ J}$' }
+    ],
+    correct_answer: 'A',
+    explanation: 'Công thức tính nhiệt lượng nóng chảy: $Q = \\lambda \\cdot m = 3{,}4 \\times 10^5 \\times 2 = 6{,}8 \\times 10^5\\text{ J}$.',
+    difficulty: 'easy',
+    points: 10
+  },
+  {
+    id: 'mcq-12-5',
+    lesson_id: 'les-12-4-1',
+    grade: 12,
+    question_type: 'multiple_choice',
+    content: 'Chất phóng xạ Poloni $^{210}_{84}\\text{Po}$ có chu kì bán rã $T = 138\\text{ ngày}$. Sau $276\\text{ ngày}$, phần trăm số hạt Poloni còn lại là:',
+    options: [
+      { key: 'A', text: '$25\\%$' },
+      { key: 'B', text: '$50\\%$' },
+      { key: 'C', text: '$12{,}5\\%$' },
+      { key: 'D', text: '$75\\%$' }
+    ],
+    correct_answer: 'A',
+    explanation: 'Thời gian $t = 276\\text{ ngày} = 2T$. Số hạt còn lại: $N = N_0 \\cdot 2^{-\\frac{t}{T}} = N_0 \\cdot 2^{-2} = \\frac{1}{4}N_0 = 25\\%$.',
     difficulty: 'medium',
     points: 10
   }
@@ -536,6 +690,7 @@ export const TRUE_FALSE_QUESTIONS: TrueFalseQuestion[] = [
   {
     id: 'tfq-10-1',
     lesson_id: 'les-10-1-2',
+    grade: 10,
     question_type: 'true_false',
     context: 'Một xe ô tô đồ chơi chuyển động thẳng biến đổi đều trên đường ngang từ trạng thái nghỉ ($v_0 = 0$) với gia tốc $a = 2\\text{ m/s}^2$. Xét các phát biểu sau:',
     statements: [
@@ -548,8 +703,24 @@ export const TRUE_FALSE_QUESTIONS: TrueFalseQuestion[] = [
     points: 15
   },
   {
+    id: 'tfq-10-2',
+    lesson_id: 'les-10-3-1',
+    grade: 10,
+    question_type: 'true_false',
+    context: 'Một vật có khối lượng $m = 1\\text{ kg}$ được ném thẳng đứng lên cao từ mặt đất với vận tốc ban đầu $v_0 = 10\\text{ m/s}$. Lấy $g = 10\\text{ m/s}^2$. Bỏ qua sức cản không khí.',
+    statements: [
+      { key: 'a', text: 'Cơ năng của vật tại vị trí ném là $W = 50\\text{ J}$.', is_correct: true, explanation: '$W = \\frac{1}{2}mv_0^2 = \\frac{1}{2} \\times 1 \\times 10^2 = 50\\text{ J}$.' },
+      { key: 'b', text: 'Độ cao cực đại mà vật đạt được so với mặt đất là $h_{\\max} = 10\\text{ m}$.', is_correct: false, explanation: '$h_{\\max} = \\frac{v_0^2}{2g} = \\frac{100}{20} = 5\\text{ m}$.' },
+      { key: 'c', text: 'Tại độ cao cực đại, động năng của vật bằng $0$ và thế năng đạt giá trị cực đại.', is_correct: true, explanation: 'Tại đỉnh, vận tốc $v = 0 \\Rightarrow W_d = 0, W_t = W = 50\\text{ J}$.' },
+      { key: 'd', text: 'Khi vật rơi chạm đất, vận tốc có độ lớn bằng $10\\text{ m/s}$.', is_correct: true, explanation: 'Cơ năng bảo toàn nên khi chạm đất $v = v_0 = 10\\text{ m/s}$.' }
+    ],
+    difficulty: 'medium',
+    points: 20
+  },
+  {
     id: 'tfq-11-1',
     lesson_id: 'les-11-1-1',
+    grade: 11,
     question_type: 'true_false',
     context: 'Một con lắc lò xo gồm vật nặng $m = 100\\text{ g}$ và lò xo có độ cứng $k = 100\\text{ N/m}$ dao động điều hòa theo phương ngang với biên độ $A = 4\\text{ cm}$. Bỏ qua mọi ma sát.',
     statements: [
@@ -562,8 +733,24 @@ export const TRUE_FALSE_QUESTIONS: TrueFalseQuestion[] = [
     points: 20
   },
   {
+    id: 'tfq-11-2',
+    lesson_id: 'les-11-2-1',
+    grade: 11,
+    question_type: 'true_false',
+    context: 'Một sợi dây đàn hồi dài $L = 1{,}2\\text{ m}$ hai đầu cố định. Kích thích trên dây tạo sóng dừng với tần số $f = 50\\text{ Hz}$, quan sát thấy có $3\\text{ bụng sóng}$.',
+    statements: [
+      { key: 'a', text: 'Bước sóng của sóng truyền trên dây là $\\lambda = 0{,}8\\text{ m}$.', is_correct: true, explanation: '$L = k\\frac{\\lambda}{2} \\Rightarrow 1{,}2 = 3 \\times \\frac{\\lambda}{2} \\Rightarrow \\lambda = 0{,}8\\text{ m}$.' },
+      { key: 'b', text: 'Tốc độ truyền sóng trên sợi dây là $v = 40\\text{ m/s}$.', is_correct: true, explanation: '$v = \\lambda \\cdot f = 0{,}8 \\times 50 = 40\\text{ m/s}$.' },
+      { key: 'c', text: 'Trên sợi dây kể cả hai đầu cố định có tất cả $3\\text{ nút sóng}$.', is_correct: false, explanation: 'Số nút sóng $= k + 1 = 3 + 1 = 4\\text{ nút}$.' },
+      { key: 'd', text: 'Khoảng cách giữa hai nút sóng liên tiếp là $0{,}8\\text{ m}$.', is_correct: false, explanation: 'Khoảng cách hai nút liên tiếp $= \\frac{\\lambda}{2} = 0{,}4\\text{ m}$.' }
+    ],
+    difficulty: 'medium',
+    points: 20
+  },
+  {
     id: 'tfq-12-1',
     lesson_id: 'les-12-1-1',
+    grade: 12,
     question_type: 'true_false',
     context: 'Một khối khí lí tưởng nhận nhiệt lượng $Q = 200\\text{ J}$ từ nguồn nhiệt và thực hiện một công $A = 120\\text{ J}$ lên piston đẩy piston dịch chuyển.',
     statements: [
@@ -571,6 +758,21 @@ export const TRUE_FALSE_QUESTIONS: TrueFalseQuestion[] = [
       { key: 'b', text: 'Chất khí thực hiện công làm piston dịch chuyển thì công quy ước là $A = +120\\text{ J}$.', is_correct: false, explanation: 'Khí thực hiện công nên công nhận vào là $A = -120\\text{ J}$.' },
       { key: 'c', text: 'Độ biến thiên nội năng của khối khí là $\\Delta U = 80\\text{ J}$.', is_correct: true, explanation: '$\\Delta U = Q + A = 200 + (-120) = +80\\text{ J}$.' },
       { key: 'd', text: 'Nhiệt độ của khối khí này bị giảm đi sau quá trình truyền nhiệt và sinh công.', is_correct: false, explanation: '$\\Delta U > 0$ chứng tỏ nội năng tăng, nhiệt độ của khối khí tăng lên.' }
+    ],
+    difficulty: 'medium',
+    points: 20
+  },
+  {
+    id: 'tfq-12-2',
+    lesson_id: 'les-12-4-1',
+    grade: 12,
+    question_type: 'true_false',
+    context: 'Xét phản ứng nhiệt hạch: $^2_1\\text{H} + ^3_1\\text{H} \\rightarrow ^4_2\\text{He} + ^1_0\\text{n} + 17{,}6\\text{ MeV}$.',
+    statements: [
+      { key: 'a', text: 'Phản ứng trên là phản ứng toả năng lượng với năng lượng toả ra là $17{,}6\\text{ MeV}$.', is_correct: true, explanation: 'Năng lượng toả ra dương và bằng $17{,}6\\text{ MeV}$.' },
+      { key: 'b', text: 'Tổng khối lượng nghỉ của các hạt trước phản ứng lớn hơn tổng khối lượng nghỉ sau phản ứng.', is_correct: true, explanation: 'Phản ứng toả năng lượng nên $\\Delta E = (m_{truoc} - m_{sau})c^2 > 0 \\Rightarrow m_{truoc} > m_{sau}$.' },
+      { key: 'c', text: 'Hạt nhân Heli $^4_2\\text{He}$ có năng lượng liên kết riêng nhỏ hơn các hạt nhân Hydro ban đầu.', is_correct: false, explanation: 'Heli tạo thành bền vững hơn nhiều nên có năng lượng liên kết riêng lớn hơn.' },
+      { key: 'd', text: 'Phản ứng nhiệt hạch này chỉ có thể xảy ra ở nhiệt độ cực cao (hàng chục triệu độ).', is_correct: true, explanation: 'Cần nhiệt độ cực cao để các hạt nhân vượt qua lực đẩy tĩnh điện Coulomb.' }
     ],
     difficulty: 'medium',
     points: 20
@@ -584,14 +786,17 @@ export const MATCHING_QUESTIONS: MatchingQuestion[] = [
   {
     id: 'match-10-1',
     lesson_id: 'les-10-3-1',
+    grade: 10,
     question_type: 'matching',
-    title: 'Ghép Đại lượng Vật lí và Đơn vị đo chuẩn (Vật lí 10)',
+    title: 'Ghép Đại lượng Vật lí và Đơn vị đo chuẩn SI (Vật lí 10)',
     description: 'Hãy nối mỗi đại lượng vật lí ở cột bên trái với đơn vị đo tương ứng trong hệ SI ở cột bên phải.',
     pairs: [
       { id: 'p1', left_text: 'Động lượng (p)', right_text: 'kg·m/s hoặc N·s' },
       { id: 'p2', left_text: 'Công cơ học (A)', right_text: 'Joule (J)' },
       { id: 'p3', left_text: 'Công suất (P)', right_text: 'Watt (W)' },
-      { id: 'p4', left_text: 'Moment lực (M)', right_text: 'Newton·mét (N·m)' }
+      { id: 'p4', left_text: 'Moment lực (M)', right_text: 'Newton·mét (N·m)' },
+      { id: 'p5', left_text: 'Gia tốc (a)', right_text: 'm/s²' },
+      { id: 'p6', left_text: 'Độ cứng lò xo (k)', right_text: 'N/m' }
     ],
     difficulty: 'easy',
     points: 20
@@ -599,14 +804,17 @@ export const MATCHING_QUESTIONS: MatchingQuestion[] = [
   {
     id: 'match-11-1',
     lesson_id: 'les-11-2-1',
+    grade: 11,
     question_type: 'matching',
     title: 'Ghép Hiện tượng Sóng và Bản chất Vật lí (Vật lí 11)',
     description: 'Nối hiện tượng sóng tương ứng với đặc điểm bản chất cơ học của nó.',
     pairs: [
-      { id: 'p5', left_text: 'Giao thoa sóng', right_text: 'Sự tổng hợp của hai sóng kết hợp tạo vân cực đại/cực tiểu' },
-      { id: 'p6', left_text: 'Sóng dừng', right_text: 'Sự giao thoa giữa sóng tới và sóng phản xạ tạo nút và bụng' },
-      { id: 'p7', left_text: 'Sóng ngang', right_text: 'Phương dao động vuông góc với phương truyền sóng' },
-      { id: 'p8', left_text: 'Sóng dọc', right_text: 'Phương dao động trùng với phương truyền sóng' }
+      { id: 'p7', left_text: 'Giao thoa sóng', right_text: 'Sự tổng hợp của hai sóng kết hợp tạo vân cực đại/cực tiểu' },
+      { id: 'p8', left_text: 'Sóng dừng', right_text: 'Sự giao thoa giữa sóng tới và sóng phản xạ tạo nút và bụng' },
+      { id: 'p9', left_text: 'Sóng ngang', right_text: 'Phương dao động vuông góc với phương truyền sóng' },
+      { id: 'p10', left_text: 'Sóng dọc', right_text: 'Phương dao động trùng với phương truyền sóng' },
+      { id: 'p11', left_text: 'Điện trường đều', right_text: 'Các đường sức điện song song, cùng chiều và cách đều nhau' },
+      { id: 'p12', left_text: 'Suất điện động', right_text: 'Đại lượng đo bằng công của lực lạ làm dịch chuyển điện tích' }
     ],
     difficulty: 'medium',
     points: 20
@@ -614,14 +822,17 @@ export const MATCHING_QUESTIONS: MatchingQuestion[] = [
   {
     id: 'match-12-1',
     lesson_id: 'les-12-4-1',
+    grade: 12,
     question_type: 'matching',
     title: 'Ghép Loại Tia Phóng Xạ & Bản Chất Hạt (Vật lí 12)',
     description: 'Nối các loại tia phóng xạ hạt nhân với cấu tạo hạt vật lí tương ứng.',
     pairs: [
-      { id: 'p9', left_text: 'Tia Alpha ($\\alpha$)', right_text: 'Dòng hạt nhân Heli ($^4_2\\text{He}$)' },
-      { id: 'p10', left_text: 'Tia Beta trừ ($\\beta^-$)', right_text: 'Dòng hạt electron ($^0_{-1}e$)' },
-      { id: 'p11', left_text: 'Tia Beta cộng ($\\beta^+$)', right_text: 'Dòng hạt positron ($^0_{+1}e$)' },
-      { id: 'p12', left_text: 'Tia Gamma ($\\gamma$)', right_text: 'Sóng điện từ có bước sóng cực ngắn (photon năng lượng cao)' }
+      { id: 'p13', left_text: 'Tia Alpha ($\\alpha$)', right_text: 'Dòng hạt nhân Heli ($^4_2\\text{He}$)' },
+      { id: 'p14', left_text: 'Tia Beta trừ ($\\beta^-$)', right_text: 'Dòng hạt electron ($^0_{-1}e$)' },
+      { id: 'p15', left_text: 'Tia Beta cộng ($\\beta^+$)', right_text: 'Dòng hạt positron ($^0_{+1}e$)' },
+      { id: 'p16', left_text: 'Tia Gamma ($\\gamma$)', right_text: 'Sóng điện từ có bước sóng cực ngắn (photon năng lượng cao)' },
+      { id: 'p17', left_text: 'Quá trình đẳng nhiệt', right_text: 'Định luật Boyle: Áp suất tỉ lệ nghịch với thể tích ($pV = \\text{const}$)' },
+      { id: 'p18', left_text: 'Nhiệt độ không tuyệt đối', right_text: '0 Kelvin (tương đương $-273{,}15^\\circ\\text{C}$)' }
     ],
     difficulty: 'medium',
     points: 25
