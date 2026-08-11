@@ -10,7 +10,7 @@ export const CHAPTERS_DATA: Chapter[] = [
     grade: 10,
     chapter_number: 1,
     title: 'Mở đầu & Mô tả chuyển động',
-    description: 'Khái niệm chuyển động, độ dịch chuyển, vận tốc, gia tốc, đồ thị và chuyển động biến đổi đều.',
+    description: 'Khái niệm chuyển động, độ dịch chuyển, vận tốc, gia tốc, đồ thị và chuyển động biến đổi đều, rơi tự do.',
     icon: 'Compass',
     color: 'from-cyan-500 to-blue-600'
   },
@@ -213,7 +213,6 @@ export const LESSONS_DATA: Lesson[] = [
       'Ứng dụng định luật bảo toàn cơ năng giải bài toán chuyển động.'
     ]
   },
-
   {
     id: 'les-10-4-1',
     chapter_id: 'ch-10-4',
@@ -479,13 +478,17 @@ export const MATERIALS_DATA: LearningMaterial[] = [
 ];
 
 // ==============================================================================
-// 4. NGÂN HÀNG CÂU HỎI TRẮC NGHIỆM 4 ĐÁP ÁN (QUIZ ARENA)
+// 4. NGÂN HÀNG CÂU HỎI TRẮC NGHIỆM 4 ĐÁP ÁN (PHÂN ĐÚNG CHUẨN SGK VẬT LÍ 10, 11, 12)
 // ==============================================================================
 export const MULTIPLE_CHOICE_QUESTIONS: MultipleChoiceQuestion[] = [
-  // Vật lí 10
+  // ----------------------------------------------------------------------------
+  // VẬT LÍ KHỐI 10 (SGK KẾT NỐI TRI THỨC)
+  // ----------------------------------------------------------------------------
   {
     id: 'mcq-10-1',
+    chapter_id: 'ch-10-1',
     lesson_id: 'les-10-1-1',
+    grade: 10,
     question_type: 'multiple_choice',
     content: 'Độ dịch chuyển $\\vec{d}$ và quãng đường đi được $s$ của một vật chuyển động có mối liên hệ như thế nào?',
     options: [
@@ -501,7 +504,9 @@ export const MULTIPLE_CHOICE_QUESTIONS: MultipleChoiceQuestion[] = [
   },
   {
     id: 'mcq-10-2',
+    chapter_id: 'ch-10-1',
     lesson_id: 'les-10-1-2',
+    grade: 10,
     question_type: 'multiple_choice',
     content: 'Một vật rơi tự do từ độ cao $h = 45\\text{ m}$ xuống đất tại nơi có gia tốc trọng trường $g = 10\\text{ m/s}^2$. Thời gian rơi đến khi chạm đất là:',
     options: [
@@ -517,7 +522,9 @@ export const MULTIPLE_CHOICE_QUESTIONS: MultipleChoiceQuestion[] = [
   },
   {
     id: 'mcq-10-3',
+    chapter_id: 'ch-10-2',
     lesson_id: 'les-10-2-1',
+    grade: 10,
     question_type: 'multiple_choice',
     content: 'Theo định luật 3 Newton, lực và phản lực giữa hai vật tương tác có đặc điểm nào sau đây?',
     options: [
@@ -531,93 +538,9 @@ export const MULTIPLE_CHOICE_QUESTIONS: MultipleChoiceQuestion[] = [
     difficulty: 'easy',
     points: 10
   },
-
-  // Vật lí 11
-  {
-    id: 'mcq-11-1',
-    lesson_id: 'les-11-1-1',
-    question_type: 'multiple_choice',
-    content: 'Một vật dao động điều hòa theo phương trình $x = 6\\cos(4\\pi t - \\frac{\\pi}{3})\\text{ cm}$. Vận tốc cực đại của vật trong quá trình dao động là:',
-    options: [
-      { key: 'A', text: '$v_{\\max} = 24\\pi\\text{ cm/s}$' },
-      { key: 'B', text: '$v_{\\max} = 6\\pi\\text{ cm/s}$' },
-      { key: 'C', text: '$v_{\\max} = 12\\pi\\text{ cm/s}$' },
-      { key: 'D', text: '$v_{\\max} = 96\\pi^2\\text{ cm/s}$' }
-    ],
-    correct_answer: 'A',
-    explanation: 'Vận tốc cực đại của dao động điều hòa được tính bởi: $v_{\\max} = \\omega A = 4\\pi \\times 6 = 24\\pi\\text{ cm/s}$.',
-    difficulty: 'easy',
-    points: 10
-  },
-  {
-    id: 'mcq-11-2',
-    lesson_id: 'les-11-2-1',
-    question_type: 'multiple_choice',
-    content: 'Một sóng cơ có chu kì $T = 0{,}02\\text{ s}$ lan truyền với tốc độ $v = 150\\text{ m/s}$. Bước sóng $\\lambda$ của sóng là:',
-    options: [
-      { key: 'A', text: '$\\lambda = 3{,}0\\text{ m}$' },
-      { key: 'B', text: '$\\lambda = 7{,}5\\text{ m}$' },
-      { key: 'C', text: '$\\lambda = 0{,}3\\text{ m}$' },
-      { key: 'D', text: '$\\lambda = 30\\text{ m}$' }
-    ],
-    correct_answer: 'A',
-    explanation: 'Áp dụng công thức bước sóng: $\\lambda = v \\cdot T = 150 \\times 0{,}02 = 3{,}0\\text{ m}$.',
-    difficulty: 'easy',
-    points: 10
-  },
-
-  // Vật lí 12
-  {
-    id: 'mcq-12-1',
-    lesson_id: 'les-12-1-1',
-    question_type: 'multiple_choice',
-    content: 'Nhiệt độ sôi của nước ở áp suất tiêu chuẩn là $100^\\circ\\text{C}$. Trong thang nhiệt độ Kelvin, giá trị này tương ứng với:',
-    options: [
-      { key: 'A', text: '$373{,}15\\text{ K}$' },
-      { key: 'B', text: '$273{,}15\\text{ K}$' },
-      { key: 'C', text: '$173{,}15\\text{ K}$' },
-      { key: 'D', text: '$0\\text{ K}$' }
-    ],
-    correct_answer: 'A',
-    explanation: 'Công thức đổi nhiệt độ giữa thang Celsius và Kelvin: $T(K) = t(^\\circ\\text{C}) + 273{,}15 = 100 + 273{,}15 = 373{,}15\\text{ K}$.',
-    difficulty: 'easy',
-    points: 10
-  },
-  {
-    id: 'mcq-12-2',
-    lesson_id: 'les-12-2-1',
-    question_type: 'multiple_choice',
-    content: 'Một khối khí lí tưởng có thể tích $4\\text{ lít}$ ở áp suất $1\\text{ atm}$. Nén đẳng nhiệt khối khí đến thể tích $2\\text{ lít}$, áp suất của khối khí lúc này là:',
-    options: [
-      { key: 'A', text: '$p_2 = 2{,}0\\text{ atm}$' },
-      { key: 'B', text: '$p_2 = 0{,}5\\text{ atm}$' },
-      { key: 'C', text: '$p_2 = 4{,}0\\text{ atm}$' },
-      { key: 'D', text: '$p_2 = 1{,}5\\text{ atm}$' }
-    ],
-    correct_answer: 'A',
-    explanation: 'Theo định luật Boyle cho quá trình đẳng nhiệt: $p_1 V_1 = p_2 V_2 \\Rightarrow p_2 = \\frac{p_1 V_1}{V_2} = \\frac{1 \\times 4}{2} = 2{,}0\\text{ atm}$.',
-    difficulty: 'medium',
-    points: 10
-  },
-  {
-    id: 'mcq-12-3',
-    lesson_id: 'les-12-4-1',
-    grade: 12,
-    question_type: 'multiple_choice',
-    content: 'Đại lượng nào sau đây đặc trưng cho mức độ bền vững của một hạt nhân nguyên tử?',
-    options: [
-      { key: 'A', text: 'Năng lượng liên kết riêng ($\\varepsilon = E_{lk}/A$)' },
-      { key: 'B', text: 'Năng lượng liên kết toàn phần ($E_{lk}$)' },
-      { key: 'C', text: 'Độ hụt khối $\\Delta m$' },
-      { key: 'D', text: 'Tổng số nucleon trong hạt nhân ($A$)' }
-    ],
-    correct_answer: 'A',
-    explanation: 'Năng lượng liên kết riêng (năng lượng liên kết tính trên một nucleon) càng lớn thì hạt nhân càng bền vững. Hạt nhân có $50 < A < 80$ (như Sắt $^{56}\\text{Fe}$) bền vững nhất.',
-    difficulty: 'medium',
-    points: 10
-  },
   {
     id: 'mcq-10-4',
+    chapter_id: 'ch-10-3',
     lesson_id: 'les-10-3-1',
     grade: 10,
     question_type: 'multiple_choice',
@@ -635,6 +558,7 @@ export const MULTIPLE_CHOICE_QUESTIONS: MultipleChoiceQuestion[] = [
   },
   {
     id: 'mcq-10-5',
+    chapter_id: 'ch-10-3',
     lesson_id: 'les-10-3-1',
     grade: 10,
     question_type: 'multiple_choice',
@@ -646,12 +570,13 @@ export const MULTIPLE_CHOICE_QUESTIONS: MultipleChoiceQuestion[] = [
       { key: 'D', text: '$A = F \\cdot s \\cdot \\tan\\alpha$' }
     ],
     correct_answer: 'A',
-    explanation: 'Công cơ học là tích vô hướng: $A = \\vec{F} \\cdot \\vec{s} = F \\cdot s \\cdot \\cos\\alpha$.',
+    explanation: 'Công cơ học là tích vô hướng: $A = \\vec{F} \\cdot \\vec{s} = F \\cdot s \\cdot \\cos\\alpha$. Khi $\\alpha < 90^\\circ$, công phát động ($A > 0$); khi $\\alpha > 90^\\circ$, công cản ($A < 0$).',
     difficulty: 'easy',
     points: 10
   },
   {
     id: 'mcq-10-6',
+    chapter_id: 'ch-10-4',
     lesson_id: 'les-10-4-1',
     grade: 10,
     question_type: 'multiple_choice',
@@ -663,12 +588,13 @@ export const MULTIPLE_CHOICE_QUESTIONS: MultipleChoiceQuestion[] = [
       { key: 'D', text: '$p = 2{,}5\\text{ kg}\\cdot\\text{m/s}$' }
     ],
     correct_answer: 'A',
-    explanation: 'Động lượng: $p = m \\cdot v = 0{,}5 \\times 10 = 5\\text{ kg}\\cdot\\text{m/s}$.',
+    explanation: 'Động lượng: $p = m \\cdot v = 0{,}5 \\times 10 = 5\\text{ kg}\\cdot\\text{m/s}$ (hoặc $\\text{N}\\cdot\\text{s}$).',
     difficulty: 'easy',
     points: 10
   },
   {
     id: 'mcq-10-7',
+    chapter_id: 'ch-10-5',
     lesson_id: 'les-10-5-1',
     grade: 10,
     question_type: 'multiple_choice',
@@ -680,12 +606,71 @@ export const MULTIPLE_CHOICE_QUESTIONS: MultipleChoiceQuestion[] = [
       { key: 'D', text: '$a_{ht} = 1\\text{ m/s}^2$' }
     ],
     correct_answer: 'A',
-    explanation: '$a_{ht} = \\frac{v^2}{r} = \\frac{2^2}{0{,}5} = 8\\text{ m/s}^2$.',
+    explanation: 'Gia tốc hướng tâm: $a_{ht} = \\frac{v^2}{r} = \\frac{2^2}{0{,}5} = 8\\text{ m/s}^2$.',
+    difficulty: 'easy',
+    points: 10
+  },
+  {
+    id: 'mcq-10-8',
+    chapter_id: 'ch-10-5',
+    lesson_id: 'les-10-5-1',
+    grade: 10,
+    question_type: 'multiple_choice',
+    content: 'Theo định luật Hooke trong giới hạn đàn hồi, độ lớn lực đàn hồi của lò xo tỉ lệ thuận với:',
+    options: [
+      { key: 'A', text: 'Độ biến dạng của lò xo ($|\\Delta l|$)' },
+      { key: 'B', text: 'Chiều dài tự nhiên của lò xo ($l_0$)' },
+      { key: 'C', text: 'Khối lượng của vật treo ($m$)' },
+      { key: 'D', text: 'Thời gian lò xo bị kéo dãn ($t$)' }
+    ],
+    correct_answer: 'A',
+    explanation: 'Định luật Hooke: $F_{dh} = k|\\Delta l|$, trong đó $k$ là độ cứng và $|\\Delta l|$ là độ biến dạng.',
+    difficulty: 'easy',
+    points: 10
+  },
+
+  // ----------------------------------------------------------------------------
+  // VẬT LÍ KHỐI 11 (SGK KẾT NỐI TRI THỨC)
+  // ----------------------------------------------------------------------------
+  {
+    id: 'mcq-11-1',
+    chapter_id: 'ch-11-1',
+    lesson_id: 'les-11-1-1',
+    grade: 11,
+    question_type: 'multiple_choice',
+    content: 'Một vật dao động điều hòa theo phương trình $x = 6\\cos(4\\pi t - \\frac{\\pi}{3})\\text{ cm}$. Vận tốc cực đại của vật trong quá trình dao động là:',
+    options: [
+      { key: 'A', text: '$v_{\\max} = 24\\pi\\text{ cm/s}$' },
+      { key: 'B', text: '$v_{\\max} = 6\\pi\\text{ cm/s}$' },
+      { key: 'C', text: '$v_{\\max} = 12\\pi\\text{ cm/s}$' },
+      { key: 'D', text: '$v_{\\max} = 96\\pi^2\\text{ cm/s}$' }
+    ],
+    correct_answer: 'A',
+    explanation: 'Vận tốc cực đại của dao động điều hòa: $v_{\\max} = \\omega A = 4\\pi \\times 6 = 24\\pi\\text{ cm/s}$.',
+    difficulty: 'easy',
+    points: 10
+  },
+  {
+    id: 'mcq-11-2',
+    chapter_id: 'ch-11-2',
+    lesson_id: 'les-11-2-1',
+    grade: 11,
+    question_type: 'multiple_choice',
+    content: 'Một sóng cơ có chu kì $T = 0{,}02\\text{ s}$ lan truyền với tốc độ $v = 150\\text{ m/s}$. Bước sóng $\\lambda$ của sóng là:',
+    options: [
+      { key: 'A', text: '$\\lambda = 3{,}0\\text{ m}$' },
+      { key: 'B', text: '$\\lambda = 7{,}5\\text{ m}$' },
+      { key: 'C', text: '$\\lambda = 0{,}3\\text{ m}$' },
+      { key: 'D', text: '$\\lambda = 30\\text{ m}$' }
+    ],
+    correct_answer: 'A',
+    explanation: 'Áp dụng công thức bước sóng: $\\lambda = v \\cdot T = 150 \\times 0{,}02 = 3{,}0\\text{ m}$.',
     difficulty: 'easy',
     points: 10
   },
   {
     id: 'mcq-11-3',
+    chapter_id: 'ch-11-1',
     lesson_id: 'les-11-1-1',
     grade: 11,
     question_type: 'multiple_choice',
@@ -703,6 +688,7 @@ export const MULTIPLE_CHOICE_QUESTIONS: MultipleChoiceQuestion[] = [
   },
   {
     id: 'mcq-11-4',
+    chapter_id: 'ch-11-2',
     lesson_id: 'les-11-2-1',
     grade: 11,
     question_type: 'multiple_choice',
@@ -720,6 +706,25 @@ export const MULTIPLE_CHOICE_QUESTIONS: MultipleChoiceQuestion[] = [
   },
   {
     id: 'mcq-11-5',
+    chapter_id: 'ch-11-3',
+    lesson_id: 'les-11-3-1',
+    grade: 11,
+    question_type: 'multiple_choice',
+    content: 'Hai điện tích điểm $q_1 = 2 \\times 10^{-8}\\text{ C}$ và $q_2 = -2 \\times 10^{-8}\\text{ C}$ đặt cách nhau $r = 3\\text{ cm}$ trong chân không ($k = 9 \\times 10^9\\text{ N}\\cdot\\text{m}^2/\\text{C}^2$). Lực tương tác tĩnh điện giữa chúng là:',
+    options: [
+      { key: 'A', text: 'Lực hút có độ lớn $F = 4 \\times 10^{-3}\\text{ N}$' },
+      { key: 'B', text: 'Lực đẩy có độ lớn $F = 4 \\times 10^{-3}\\text{ N}$' },
+      { key: 'C', text: 'Lực hút có độ lớn $F = 1{,}2 \\times 10^{-2}\\text{ N}$' },
+      { key: 'D', text: 'Lực đẩy có độ lớn $F = 1{,}2 \\times 10^{-2}\\text{ N}$' }
+    ],
+    correct_answer: 'A',
+    explanation: 'Hai điện tích trái dấu nên hút nhau: $F = k\\frac{|q_1 q_2|}{r^2} = 9 \\times 10^9 \\frac{2\\cdot 10^{-8} \\times 2\\cdot 10^{-8}}{(0{,}03)^2} = 4 \\times 10^{-3}\\text{ N}$.',
+    difficulty: 'medium',
+    points: 10
+  },
+  {
+    id: 'mcq-11-6',
+    chapter_id: 'ch-11-4',
     lesson_id: 'les-11-4-1',
     grade: 11,
     question_type: 'multiple_choice',
@@ -736,7 +741,84 @@ export const MULTIPLE_CHOICE_QUESTIONS: MultipleChoiceQuestion[] = [
     points: 10
   },
   {
+    id: 'mcq-11-7',
+    chapter_id: 'ch-11-5',
+    lesson_id: 'les-11-5-1',
+    grade: 11,
+    question_type: 'multiple_choice',
+    content: 'Một đoạn dây dẫn thẳng dài $L = 0{,}2\\text{ m}$ mang dòng điện $I = 5\\text{ A}$ đặt vuông góc với vectơ cảm ứng từ $B = 0{,}04\\text{ T}$. Lực từ tác dụng lên đoạn dây là:',
+    options: [
+      { key: 'A', text: '$F = 0{,}04\\text{ N}$' },
+      { key: 'B', text: '$F = 0{,}4\\text{ N}$' },
+      { key: 'C', text: '$F = 4\\text{ N}$' },
+      { key: 'D', text: '$F = 0{,}08\\text{ N}$' }
+    ],
+    correct_answer: 'A',
+    explanation: 'Lực từ Ampere: $F = I B L \\sin\\alpha = 5 \\times 0{,}04 \\times 0{,}2 \\times \\sin 90^\\circ = 0{,}04\\text{ N}$.',
+    difficulty: 'easy',
+    points: 10
+  },
+
+  // ----------------------------------------------------------------------------
+  // VẬT LÍ KHỐI 12 (SGK KẾT NỐI TRI THỨC - CHƯƠNG TRÌNH MỚI 2025)
+  // ----------------------------------------------------------------------------
+  {
+    id: 'mcq-12-1',
+    chapter_id: 'ch-12-1',
+    lesson_id: 'les-12-1-1',
+    grade: 12,
+    question_type: 'multiple_choice',
+    content: 'Nhiệt độ sôi của nước ở áp suất tiêu chuẩn là $100^\\circ\\text{C}$. Trong thang nhiệt độ Kelvin, giá trị này tương ứng với:',
+    options: [
+      { key: 'A', text: '$373{,}15\\text{ K}$' },
+      { key: 'B', text: '$273{,}15\\text{ K}$' },
+      { key: 'C', text: '$173{,}15\\text{ K}$' },
+      { key: 'D', text: '$0\\text{ K}$' }
+    ],
+    correct_answer: 'A',
+    explanation: 'Công thức đổi nhiệt độ giữa thang Celsius và Kelvin: $T(K) = t(^\\circ\\text{C}) + 273{,}15 = 100 + 273{,}15 = 373{,}15\\text{ K}$.',
+    difficulty: 'easy',
+    points: 10
+  },
+  {
+    id: 'mcq-12-2',
+    chapter_id: 'ch-12-2',
+    lesson_id: 'les-12-2-1',
+    grade: 12,
+    question_type: 'multiple_choice',
+    content: 'Một khối khí lí tưởng có thể tích $4\\text{ lít}$ ở áp suất $1\\text{ atm}$. Nén đẳng nhiệt khối khí đến thể tích $2\\text{ lít}$, áp suất của khối khí lúc này là:',
+    options: [
+      { key: 'A', text: '$p_2 = 2{,}0\\text{ atm}$' },
+      { key: 'B', text: '$p_2 = 0{,}5\\text{ atm}$' },
+      { key: 'C', text: '$p_2 = 4{,}0\\text{ atm}$' },
+      { key: 'D', text: '$p_2 = 1{,}5\\text{ atm}$' }
+    ],
+    correct_answer: 'A',
+    explanation: 'Theo định luật Boyle cho quá trình đẳng nhiệt: $p_1 V_1 = p_2 V_2 \\Rightarrow p_2 = \\frac{p_1 V_1}{V_2} = \\frac{1 \\times 4}{2} = 2{,}0\\text{ atm}$.',
+    difficulty: 'medium',
+    points: 10
+  },
+  {
+    id: 'mcq-12-3',
+    chapter_id: 'ch-12-4',
+    lesson_id: 'les-12-4-1',
+    grade: 12,
+    question_type: 'multiple_choice',
+    content: 'Đại lượng nào sau đây đặc trưng cho mức độ bền vững của một hạt nhân nguyên tử?',
+    options: [
+      { key: 'A', text: 'Năng lượng liên kết riêng ($\\varepsilon = E_{lk}/A$)' },
+      { key: 'B', text: 'Năng lượng liên kết toàn phần ($E_{lk}$)' },
+      { key: 'C', text: 'Độ hụt khối $\\Delta m$' },
+      { key: 'D', text: 'Tổng số nucleon trong hạt nhân ($A$)' }
+    ],
+    correct_answer: 'A',
+    explanation: 'Năng lượng liên kết riêng (năng lượng liên kết tính trên một nucleon) càng lớn thì hạt nhân càng bền vững. Hạt nhân có $50 < A < 80$ (như Sắt $^{56}\\text{Fe}$) bền vững nhất.',
+    difficulty: 'medium',
+    points: 10
+  },
+  {
     id: 'mcq-12-4',
+    chapter_id: 'ch-12-1',
     lesson_id: 'les-12-1-1',
     grade: 12,
     question_type: 'multiple_choice',
@@ -754,6 +836,7 @@ export const MULTIPLE_CHOICE_QUESTIONS: MultipleChoiceQuestion[] = [
   },
   {
     id: 'mcq-12-5',
+    chapter_id: 'ch-12-4',
     lesson_id: 'les-12-4-1',
     grade: 12,
     question_type: 'multiple_choice',
@@ -768,6 +851,24 @@ export const MULTIPLE_CHOICE_QUESTIONS: MultipleChoiceQuestion[] = [
     explanation: 'Thời gian $t = 276\\text{ ngày} = 2T$. Số hạt còn lại: $N = N_0 \\cdot 2^{-\\frac{t}{T}} = N_0 \\cdot 2^{-2} = \\frac{1}{4}N_0 = 25\\%$.',
     difficulty: 'medium',
     points: 10
+  },
+  {
+    id: 'mcq-12-6',
+    chapter_id: 'ch-12-3',
+    lesson_id: 'les-12-3-1',
+    grade: 12,
+    question_type: 'multiple_choice',
+    content: 'Một ống dây có hệ số tự cảm $L = 0{,}1\\text{ H}$. Khi dòng điện qua ống dây biến thiên giảm đều từ $4\\text{ A}$ về $0\\text{ A}$ trong thời gian $\\Delta t = 0{,}05\\text{ s}$, suất điện động tự cảm xuất hiện trong ống dây có độ lớn là:',
+    options: [
+      { key: 'A', text: '$|e_{tc}| = 8\\text{ V}$' },
+      { key: 'B', text: '$|e_{tc}| = 4\\text{ V}$' },
+      { key: 'C', text: '$|e_{tc}| = 0{,}8\\text{ V}$' },
+      { key: 'D', text: '$|e_{tc}| = 16\\text{ V}$' }
+    ],
+    correct_answer: 'A',
+    explanation: 'Độ lớn suất điện động tự cảm: $|e_{tc}| = L|\\frac{\\Delta i}{\\Delta t}| = 0{,}1 \\times \\frac{4}{0{,}05} = 8\\text{ V}$.',
+    difficulty: 'medium',
+    points: 10
   }
 ];
 
@@ -775,8 +876,12 @@ export const MULTIPLE_CHOICE_QUESTIONS: MultipleChoiceQuestion[] = [
 // 5. NGÂN HÀNG CÂU HỎI ĐÚNG / SAI (CẤU TRÚC ĐỀ THI TỐT NGHIỆP THPT MỚI 4 Ý a-b-c-d)
 // ==============================================================================
 export const TRUE_FALSE_QUESTIONS: TrueFalseQuestion[] = [
+  // ----------------------------------------------------------------------------
+  // VẬT LÍ KHỐI 10
+  // ----------------------------------------------------------------------------
   {
     id: 'tfq-10-1',
+    chapter_id: 'ch-10-1',
     lesson_id: 'les-10-1-2',
     grade: 10,
     question_type: 'true_false',
@@ -792,6 +897,7 @@ export const TRUE_FALSE_QUESTIONS: TrueFalseQuestion[] = [
   },
   {
     id: 'tfq-10-2',
+    chapter_id: 'ch-10-3',
     lesson_id: 'les-10-3-1',
     grade: 10,
     question_type: 'true_false',
@@ -805,8 +911,13 @@ export const TRUE_FALSE_QUESTIONS: TrueFalseQuestion[] = [
     difficulty: 'medium',
     points: 20
   },
+
+  // ----------------------------------------------------------------------------
+  // VẬT LÍ KHỐI 11
+  // ----------------------------------------------------------------------------
   {
     id: 'tfq-11-1',
+    chapter_id: 'ch-11-1',
     lesson_id: 'les-11-1-1',
     grade: 11,
     question_type: 'true_false',
@@ -822,6 +933,7 @@ export const TRUE_FALSE_QUESTIONS: TrueFalseQuestion[] = [
   },
   {
     id: 'tfq-11-2',
+    chapter_id: 'ch-11-2',
     lesson_id: 'les-11-2-1',
     grade: 11,
     question_type: 'true_false',
@@ -835,8 +947,13 @@ export const TRUE_FALSE_QUESTIONS: TrueFalseQuestion[] = [
     difficulty: 'medium',
     points: 20
   },
+
+  // ----------------------------------------------------------------------------
+  // VẬT LÍ KHỐI 12
+  // ----------------------------------------------------------------------------
   {
     id: 'tfq-12-1',
+    chapter_id: 'ch-12-1',
     lesson_id: 'les-12-1-1',
     grade: 12,
     question_type: 'true_false',
@@ -852,6 +969,7 @@ export const TRUE_FALSE_QUESTIONS: TrueFalseQuestion[] = [
   },
   {
     id: 'tfq-12-2',
+    chapter_id: 'ch-12-4',
     lesson_id: 'les-12-4-1',
     grade: 12,
     question_type: 'true_false',
@@ -871,8 +989,10 @@ export const TRUE_FALSE_QUESTIONS: TrueFalseQuestion[] = [
 // 6. NGÂN HÀNG TRÒ CHƠI NỐI TỪ / GHÉP CẶP (PHYSICS MATCH MAKER)
 // ==============================================================================
 export const MATCHING_QUESTIONS: MatchingQuestion[] = [
+  // Lớp 10
   {
     id: 'match-10-1',
+    chapter_id: 'ch-10-3',
     lesson_id: 'les-10-3-1',
     grade: 10,
     question_type: 'matching',
@@ -889,8 +1009,11 @@ export const MATCHING_QUESTIONS: MatchingQuestion[] = [
     difficulty: 'easy',
     points: 20
   },
+
+  // Lớp 11
   {
     id: 'match-11-1',
+    chapter_id: 'ch-11-2',
     lesson_id: 'les-11-2-1',
     grade: 11,
     question_type: 'matching',
@@ -907,8 +1030,11 @@ export const MATCHING_QUESTIONS: MatchingQuestion[] = [
     difficulty: 'medium',
     points: 20
   },
+
+  // Lớp 12
   {
     id: 'match-12-1',
+    chapter_id: 'ch-12-4',
     lesson_id: 'les-12-4-1',
     grade: 12,
     question_type: 'matching',
